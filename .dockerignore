@@ -16,3 +16,6 @@ eval
 tests
 scripts
 docs
+.wrangler/
+.dev.vars*
+node_modules/

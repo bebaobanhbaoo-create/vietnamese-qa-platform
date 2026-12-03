@@ -38,6 +38,11 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: pytest tests/unit -q --cov=huflit_qa --cov-report=term-missing:skip-covered
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python scripts/build_static_demo.py
+      - run: node --test tests/cloudflare/worker.test.mjs
 
   integration:
     name: integration (real embedding model)
