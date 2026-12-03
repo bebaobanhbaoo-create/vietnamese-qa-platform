@@ -1,13 +1,5 @@
-# API + chat page with a Qdrant server and a local LLM.
-#
-#   docker compose up -d
-#   docker compose exec ollama ollama pull qwen2.5:7b-instruct    # once, ~4.7 GB
-#   open http://localhost:8080                                     # Qdrant UI: http://localhost:6333/dashboard
-#
-# `qdrant-init` copies the vectors shipped in data/index/qdrant into the server (only changed points,
-# so it is cheap on every start); the API then searches the server instead of the embedded copy.
-# Ollama uses an NVIDIA GPU when the NVIDIA Container Toolkit is installed; remove the `deploy`
-# block to run it on CPU (slow for a 7B model).
+# API + chat page with Qdrant and Gemini. Set GEMINI_API_KEY in .env.
+# Run docker compose up -d and open http://localhost:8080.
 
 x-qdrant-env: &qdrant-env
   HUFLIT_INDEX__QDRANT_URL: http://qdrant:6333
@@ -20,13 +12,11 @@ services:
       - "8080:8080"
     environment:
       <<: *qdrant-env
-      HUFLIT_GENERATION__OLLAMA_URL: http://ollama:11434
-      HUFLIT_GENERATION__MODEL: qwen2.5:7b-instruct
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      HUFLIT_GENERATION__MODEL: ${HUFLIT_GENERATION__MODEL:-gemini-3.1-flash-lite}
     depends_on:
       qdrant-init:
         condition: service_completed_successfully
-      ollama:
-        condition: service_started
     restart: unless-stopped
 
   qdrant-init:
@@ -45,19 +35,5 @@ services:
       - qdrant-data:/qdrant/storage
     restart: unless-stopped
 
-  ollama:
-    image: ollama/ollama:0.40.16
-    volumes:
-      - ollama-models:/root/.ollama
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
-    restart: unless-stopped
-
 volumes:
   qdrant-data:
-  ollama-models:

@@ -4,13 +4,13 @@
 
 Ask a question in Vietnamese about the academic regulations and announcements of HUFLIT (Ho Chi Minh City University of Foreign Languages – Information Technology); get an answer that cites the regulation articles it comes from, or an explicit "not found" when the sources do not say.
 
-**[Live search demo](https://bebaobanhbaoo-create.github.io/vietnamese-qa-platform/)** — hybrid search running entirely in the browser. Cited answers need a local LLM; the recording below is from the full pipeline.
+The [live Cloudflare demo](https://huflit-regulation-qa.bebaobanhbaoo.workers.dev/) retrieves regulations in the browser and answers with cited sources through a server-side Gemini API call. See [Cloudflare deployment](docs/DEMO.md) for setup.
 
 ![Asking for the credit limit per semester: sources appear first, then a streamed answer citing Điều 9 of the 2021 regulation](docs/demo.gif)
 
 - **Data:** 434 portal pages and their attachments (PDF, scans), crawled, cleaned and split into 1,209 article-level passages; regulation versions dated from their headers.
 - **Retrieval:** BM25 + multilingual embeddings fused with Reciprocal Rank Fusion, optional cross-encoder reranking, metadata filters (document type, issuing office, year, newest version) applied inside the vector search, vectors in Qdrant (embedded, or a server in Docker Compose) updated incrementally.
-- **Answers:** a local LLM (Qwen2.5-7B through Ollama) answering only from numbered sources, with `[n]` citations checked automatically.
+- **Answers:** Gemini (Google AI Studio) answering only from numbered sources, with `[n]` citations checked automatically.
 - **Evaluation:** pooled relevance labels, chunking-independent scoring, paired bootstrap confidence intervals, answer-level grounding and refusal metrics.
 - **Data pipeline:** weekly Airflow DAG with incremental crawling, attachment download, a data-quality gate, evaluation regression check, automatic rollback and soft deletes ([docs/PIPELINE.md](docs/PIPELINE.md)).
 - **Engineering:** typed package and CLI, FastAPI with streaming and Prometheus metrics, Docker, CI with unit, integration and container tests.
@@ -31,7 +31,7 @@ flowchart LR
     fused -->|optional| rerank[cross-encoder]
     rerank --> prompt[numbered sources]
     fused --> prompt
-    prompt --> llm[Qwen2.5-7B via Ollama]
+    prompt --> llm[Gemini Developer API]
     llm --> check{citation check}
     check --> answer([answer + sources])
 ```
@@ -55,7 +55,7 @@ Retrieval, 30 dev queries of the original labels ([2B](eval/EXPERIMENTS_2B.md), 
 | bge-m3 dense only, original chunker | 0.585 | 0.618 | 0.933 |
 | bge-m3 + structure-aware chunker + bge-reranker-v2-m3 | **0.618** | **0.723** | 0.900 |
 
-Answers with Qwen2.5-7B ([phase 3](eval/EXPERIMENTS_3.md)): every answer cites only sources it was shown or refuses; better retrieval removed false refusals (13.3% → 0%).
+Historical answers with Qwen2.5-7B ([phase 3](eval/EXPERIMENTS_3.md)): every answer cites only sources it was shown or refuses; better retrieval removed false refusals (13.3% → 0%).
 
 Two findings drive the next step. First, the original labels miss relevant passages that stronger models find: pooling from four systems surfaced 1,413 candidates (+48%) the first annotation never saw, which is why the test set is being re-labelled. Second, a cited answer can still be wrong: the baseline answered "maximum 14 credits" from a 2007 rule that sets 14 as the *minimum*. That is why answers are also reviewed by hand and why chunks carry issue dates and a newest-version flag.
 
@@ -69,8 +69,8 @@ Two findings drive the next step. First, the original labels miss relevant passa
 | Labels on frozen units, projected onto any chunking | Re-chunking would otherwise invalidate every label; all configurations are scored against the same relevant set |
 | Pooled annotation from several systems | Labelling only what one system returns biases the test set towards it |
 | Paired bootstrap on per-query nDCG | 30 dev queries are too few to read differences of a few points without an interval |
-| Public demo as a static page | Free hosts no longer run Python containers; BM25 is ported to JavaScript (identical rankings on all 159 test queries) and queries are embedded in the browser with the ONNX build of the same model. 8-bit weights cost 0.014 nDCG@10 (0.621 → 0.607) for a 4× smaller download ([details](docs/DEMO.md)) |
-| Local LLM, fixed refusal sentence, citation check | Runs offline on a 6 GB laptop GPU; refusals and citation errors are detectable without a judge model |
+| Retrieval in the browser | BM25 is ported to JavaScript (identical rankings on all 159 test queries) and queries are embedded in the browser with the ONNX build of the same model. 8-bit weights cost 0.014 nDCG@10 (0.621 → 0.607) for a 4× smaller download ([details](docs/DEMO.md)) |
+| Gemini API, fixed refusal sentence, citation check | The server holds the API key; refusals and citation errors are detectable without a judge model |
 
 ## Quickstart
 
@@ -89,12 +89,12 @@ The repository ships with a prebuilt index; run `huflit-qa index` to rebuild it.
 ## Answering questions (RAG)
 
 ```bash
-ollama pull qwen2.5:7b-instruct
+# Set GEMINI_API_KEY in .env or the environment first.
 huflit-qa ask "Mỗi học kỳ được đăng ký tối đa bao nhiêu tín chỉ?" --newest-only
 huflit-qa eval-answers --split dev --output eval/results/answers_dev.json
 ```
 
-The model must answer only from the numbered sources, cite them, prefer the newest version of a regulation and say a fixed sentence when the sources do not contain the answer. `eval-answers` scores grounding, citation precision against the relevance labels, and refusals (see [docs/EVALUATION.md](docs/EVALUATION.md)).
+The Gemini integration has not been benchmarked against the historical Qwen results. The model must answer only from the numbered sources, cite them, prefer the newest version of a regulation and say a fixed sentence when the sources do not contain the answer. `eval-answers` scores grounding, citation precision against the relevance labels, and refusals (see [docs/EVALUATION.md](docs/EVALUATION.md)).
 
 ## API and chat page
 
@@ -110,16 +110,15 @@ huflit-qa serve --port 8080          # chat page at http://127.0.0.1:8080/, Open
 | `POST /v1/ask/stream` | The same as server-sent events: `sources`, then `token`s, then `done` |
 | `GET /metrics` | Prometheus request counts and latency histograms |
 
-`HUFLIT_GENERATION__ENABLED=false` runs search only, as in the public demo. Every response carries an `x-request-id`; logs include it with the route, status and duration.
+`HUFLIT_GENERATION__ENABLED=false` runs search only. Every response carries an `x-request-id`; logs include it with the route, status and duration.
 
 ## Docker
 
 ```bash
-docker compose up -d                                         # API + Qdrant server + Ollama (GPU if available)
-docker compose exec ollama ollama pull qwen2.5:7b-instruct   # once, ~4.7 GB
+docker compose up -d   # FastAPI + Qdrant; GEMINI_API_KEY is read from .env
 ```
 
-The API image is CPU-only (PyTorch CPU wheels), runs as a non-root user, ships the prebuilt index and the embedding model so it starts offline, and has a health check. Tagging `v*` publishes it to GitHub Container Registry. The static search demo is rebuilt and published to GitHub Pages when the index changes; `scripts/deploy_space.py` can deploy the Docker image to a Hugging Face Space (needs a PRO plan).
+The API image is CPU-only (PyTorch CPU wheels), runs as a non-root user, ships the prebuilt index and the embedding model so it starts offline, and has a health check. Tagging `v*` publishes it to GitHub Container Registry. Cloudflare Workers serves the public web app and calls Gemini; `scripts/deploy_space.py` can deploy the Docker image to a Hugging Face Space (needs a PRO plan).
 
 ## Data
 
