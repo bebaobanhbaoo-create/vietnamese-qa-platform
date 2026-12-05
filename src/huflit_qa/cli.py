@@ -135,21 +135,21 @@ def query(
 @app.command()
 def ask(
     question: Annotated[str, typer.Argument(help="Question in Vietnamese")],
-    model: Annotated[str | None, typer.Option(help="Gemini model ID")] = None,
+    model: Annotated[str | None, typer.Option(help="Ollama model, e.g. qwen2.5:7b-instruct")] = None,
     rerank: Annotated[str | None, typer.Option(help="Cross-encoder model to rerank with")] = None,
     newest_only: Annotated[bool, typer.Option(help="Only the newest version of each regulation")] = False,
     stream: Annotated[bool, typer.Option(help="Print the answer as it is generated")] = True,
 ) -> None:
-    """Answer a question with cited sources (retrieval + Gemini)."""
+    """Answer a question with cited sources (retrieval + a local LLM through Ollama)."""
     from huflit_qa.generation.citations import check_citations
-    from huflit_qa.generation.llm import GeminiLLM
+    from huflit_qa.generation.llm import OllamaLLM
     from huflit_qa.generation.rag import RAGPipeline
     from huflit_qa.retrieval.filters import SearchFilters
     from huflit_qa.retrieval.hybrid import HybridRetriever
 
     settings = with_reranker(get_settings(), rerank)
     gen = settings.generation.model_copy(update={"model": model} if model else {})
-    llm = GeminiLLM(gen, settings.gemini_api_key)
+    llm = OllamaLLM(gen.model, gen.ollama_url, gen.temperature, gen.max_tokens, gen.num_ctx, gen.timeout_s)
     pipeline = RAGPipeline(HybridRetriever(settings), llm, gen)
     filters = SearchFilters(newest_only=newest_only)
 
@@ -229,7 +229,7 @@ def serve(
 
 @app.command("eval-answers")
 def eval_answers(
-    model: Annotated[str | None, typer.Option(help="Gemini model ID")] = None,
+    model: Annotated[str | None, typer.Option(help="Ollama model")] = None,
     rerank: Annotated[str | None, typer.Option(help="Cross-encoder model to rerank with")] = None,
     split: Annotated[str, typer.Option(help="dev | test | all")] = "dev",
     limit: Annotated[int | None, typer.Option(help="Only the first N queries")] = None,
@@ -238,14 +238,14 @@ def eval_answers(
 ) -> None:
     """Generate answers for labelled queries and score citations and refusals."""
     from huflit_qa.evaluation.answer_eval import format_answer_report, run_answer_eval
-    from huflit_qa.generation.llm import GeminiLLM
+    from huflit_qa.generation.llm import OllamaLLM
     from huflit_qa.generation.rag import RAGPipeline
     from huflit_qa.retrieval.filters import SearchFilters
     from huflit_qa.retrieval.hybrid import HybridRetriever
 
     settings = with_reranker(get_settings(), rerank)
     gen = settings.generation.model_copy(update={"model": model} if model else {})
-    llm = GeminiLLM(gen, settings.gemini_api_key)
+    llm = OllamaLLM(gen.model, gen.ollama_url, gen.temperature, gen.max_tokens, gen.num_ctx, gen.timeout_s)
     pipeline = RAGPipeline(HybridRetriever(settings), llm, gen)
     answers_path = output.with_suffix(".answers.jsonl") if output else None
     report = run_answer_eval(

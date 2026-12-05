@@ -42,10 +42,10 @@ class FakeRetriever:
 
 class DownLLM(FakeLLM):
     def available(self):
-        return False, "Gemini unreachable"
+        return False, "Ollama unreachable"
 
     def complete(self, messages):
-        raise LLMUnavailableError("Gemini unreachable")
+        raise LLMUnavailableError("Ollama unreachable")
 
 
 def make_client(chunks=(CHUNK,), llm=None):
@@ -97,7 +97,7 @@ def test_ask_returns_503_when_llm_is_down():
     with client:
         assert client.get("/ready").json()["ready"] is False
         resp = client.post("/v1/ask", json={"question": "Tối đa bao nhiêu tín chỉ?"})
-    assert resp.status_code == 503 and "Gemini" in resp.json()["detail"]
+    assert resp.status_code == 503 and "Ollama" in resp.json()["detail"]
 
 
 def test_ask_stream_sends_sources_tokens_and_citation_check():

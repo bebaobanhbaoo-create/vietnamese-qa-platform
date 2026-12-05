@@ -6,15 +6,12 @@ manifest; at query time the retriever follows the manifest, so an index is alway
 it was built.
 """
 
-import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-GEMINI_DEFAULTS = json.loads((Path(__file__).parent / "generation/gemini.json").read_text(encoding="utf-8"))
 
 
 class ChunkingSettings(BaseModel):
@@ -40,13 +37,16 @@ class Bm25Settings(BaseModel):
 
 
 class GenerationSettings(BaseModel):
-    """Answer generation with the Gemini Developer API."""
+    """Answer generation with a local model served by Ollama (https://ollama.com)."""
 
-    # False runs the API in search-only mode.
+    # False runs the API in search-only mode (e.g. a public demo without a GPU).
     enabled: bool = True
-    model: str = GEMINI_DEFAULTS["model"]
+    ollama_url: str = "http://localhost:11434"
+    model: str = "qwen2.5:7b-instruct"
     temperature: float = 0.1
-    max_tokens: int = 2048
+    max_tokens: int = 512
+    # Context window passed to Ollama; prompt + answer must fit.
+    num_ctx: int = 4096
     # Retrieved chunks shown to the model, and a word budget for all of them together.
     top_k: int = 5
     max_context_words: int = 1500
@@ -106,7 +106,6 @@ class Settings(BaseSettings):
     index: IndexSettings = IndexSettings()
     retrieval: RetrievalSettings = RetrievalSettings()
     rerank: RerankSettings = RerankSettings()
-    gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
     generation: GenerationSettings = GenerationSettings()
 
     @property

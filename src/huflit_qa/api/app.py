@@ -2,7 +2,7 @@
 
     uvicorn huflit_qa.api.app:app --port 8080        # or: huflit-qa serve
 
-Models and indexes are loaded once at startup. Search and generation are blocking (embedding / Gemini API),
+Models and indexes are loaded once at startup. Search and generation are blocking (GPU / Ollama),
 so the endpoints are plain ``def`` and run in Starlette's thread pool; a lock serialises GPU work so
 concurrent requests queue instead of competing for 6 GB of VRAM.
 """
@@ -61,11 +61,15 @@ class Services:
 
 
 def build_services(settings: Settings) -> Services:
-    from huflit_qa.generation.llm import DisabledLLM, GeminiLLM
+    from huflit_qa.generation.llm import DisabledLLM, OllamaLLM
 
     gen = settings.generation
     retriever = HybridRetriever(settings)
-    llm: LLM = GeminiLLM(gen, settings.gemini_api_key) if gen.enabled else DisabledLLM()
+    llm: LLM = (
+        OllamaLLM(gen.model, gen.ollama_url, gen.temperature, gen.max_tokens, gen.num_ctx, gen.timeout_s)
+        if gen.enabled
+        else DisabledLLM()
+    )
     return Services(retriever, RAGPipeline(retriever, llm, gen), llm, threading.Lock())
 
 

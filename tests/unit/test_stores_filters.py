@@ -122,9 +122,7 @@ def test_qdrant_sync_is_incremental_and_filters_match_exact_search(tmp_path):
     mirror = QdrantStore(path=tmp_path / "mirror")
     assert mirror.copy_from(store)["embedded"] == 29
     assert mirror.copy_from(store) == {"embedded": 0, "payload_updated": 0, "deleted": 0, "unchanged": 29}
-    copied, original = mirror.search(query, 5), store.search(query, 5)
-    assert [cid for cid, _ in copied] == [cid for cid, _ in original]
-    np.testing.assert_allclose([s for _, s in copied], [s for _, s in original], atol=1e-6)
+    assert mirror.search(query, 5) == store.search(query, 5)
     assert enc.calls == 30 + 29  # only the explicit encode above
     mirror.close()
     store.close()

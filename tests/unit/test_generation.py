@@ -1,14 +1,14 @@
 import json
+import re
 from typing import ClassVar
 
 import httpx
 import pytest
-from pydantic import SecretStr
 
 from huflit_qa.config import GenerationSettings
 from huflit_qa.evaluation.answer_eval import score_answers
 from huflit_qa.generation.citations import check_citations, is_refusal
-from huflit_qa.generation.llm import FakeLLM, GeminiLLM, LLMUnavailableError
+from huflit_qa.generation.llm import FakeLLM, LLMUnavailableError, OllamaLLM
 from huflit_qa.generation.prompts import REFUSAL, build_messages
 from huflit_qa.generation.rag import RAGPipeline, fit_budget
 
@@ -93,51 +93,37 @@ def test_streaming_yields_full_answer():
     assert "".join(tokens) == "Có [1] nhé." and len(sources) == 1
 
 
-def test_gemini_client(monkeypatch):
-    def fake_post(url, *, headers, json, timeout):
-        assert url.endswith(":generateContent") and headers["x-goog-api-key"] == "test-key"
-        assert json["systemInstruction"]["parts"] and json["contents"][0]["role"] == "user"
+def test_ollama_client(monkeypatch):
+    def fake_post(url, json, timeout):
+        assert url.endswith("/api/chat") and json["model"] == "qwen" and json["stream"] is False
         body = {
-            "candidates": [
-                {"content": {"parts": [{"thought": True, "text": "private"}, {"text": "Có [1]."}]}}
-            ],
-            "usageMetadata": {"promptTokenCount": 120, "candidatesTokenCount": 8},
+            "message": {"content": "Trả lời [1]."},
+            "prompt_eval_count": 120,
+            "eval_count": 8,
+            "total_duration": 2_000_000_000,
         }
         return httpx.Response(200, json=body, request=httpx.Request("POST", url))
 
     monkeypatch.setattr(httpx, "post", fake_post)
-    llm = GeminiLLM(GenerationSettings(), SecretStr("test-key"))
-    result = llm.complete(build_messages("Hỏi?", [_chunk("a")]))
-    assert (result.text, result.prompt_tokens, result.completion_tokens) == ("Có [1].", 120, 8)
+    completion = OllamaLLM("qwen").complete([{"role": "user", "content": "?"}])
+    assert completion.text == "Trả lời [1]." and completion.prompt_tokens == 120
+    assert completion.duration_ms == pytest.approx(2000)
 
 
-@pytest.mark.parametrize("status", [403, 429, 503])
-def test_gemini_unavailable(monkeypatch, status):
-    def fail(url, **kwargs):
-        return httpx.Response(status, request=httpx.Request("POST", url))
+def test_ollama_errors_are_actionable(monkeypatch):
+    def missing_model(url, json, timeout):
+        return httpx.Response(404, request=httpx.Request("POST", url))
 
-    monkeypatch.setattr(httpx, "post", fail)
-    with pytest.raises(LLMUnavailableError, match=str(status)):
-        GeminiLLM(GenerationSettings(), SecretStr("test-key")).complete([])
+    monkeypatch.setattr(httpx, "post", missing_model)
+    with pytest.raises(LLMUnavailableError, match="ollama pull qwen"):
+        OllamaLLM("qwen").complete([])
 
+    def down(url, json, timeout):
+        raise httpx.ConnectError("refused")
 
-def test_gemini_key_is_required_only_for_generation():
-    with pytest.raises(LLMUnavailableError, match="GEMINI_API_KEY"):
-        GeminiLLM(GenerationSettings(), None).complete([])
-
-
-def test_gemini_stream(monkeypatch):
-    from contextlib import contextmanager
-
-    @contextmanager
-    def stream(method, url, **kwargs):
-        assert url.endswith(":streamGenerateContent") and kwargs["params"]["alt"] == "sse"
-        candidate = {"content": {"parts": [{"text": "Có [1]."}]}, "finishReason": "STOP"}
-        body = "data: " + json.dumps({"candidates": [candidate]}) + "\n\n"
-        yield httpx.Response(200, text=body, request=httpx.Request(method, url))
-
-    monkeypatch.setattr(httpx, "stream", stream)
-    assert list(GeminiLLM(GenerationSettings(), SecretStr("test-key")).stream([])) == ["Có [1]."]
+    monkeypatch.setattr(httpx, "post", down)
+    with pytest.raises(LLMUnavailableError, match=re.escape("https://ollama.com")):
+        OllamaLLM("qwen").complete([])
 
 
 def test_score_answers():
@@ -174,3 +160,21 @@ def test_score_answers():
     assert m["supported"] == 0.5 and m["false_refusal"] == 0.5 and m["correct_refusal"] == 1.0
     assert m["citation_precision"] == 1.0 and m["grounded"] == 1.0
     json.dumps(m)  # serialisable
+
+
+def test_ollama_retries_once_on_server_error(monkeypatch):
+    responses = iter(
+        [
+            httpx.Response(500, text="llama-server terminated", request=httpx.Request("POST", "http://x")),
+            httpx.Response(
+                200, json={"message": {"content": "OK [1]."}}, request=httpx.Request("POST", "http://x")
+            ),
+        ]
+    )
+    monkeypatch.setattr(httpx, "post", lambda url, json, timeout: next(responses))
+    assert OllamaLLM("qwen").complete([]).text == "OK [1]."
+
+    failing = lambda url, json, timeout: httpx.Response(500, text="boom", request=httpx.Request("POST", url))  # noqa: E731
+    monkeypatch.setattr(httpx, "post", failing)
+    with pytest.raises(LLMUnavailableError, match="Ollama error 500"):
+        OllamaLLM("qwen").complete([])

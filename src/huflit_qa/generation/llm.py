@@ -1,15 +1,11 @@
-"""Chat LLM clients. Gemini for production and FakeLLM for tests."""
+"""Chat LLM clients. Ollama runs the model locally; FakeLLM is for tests."""
 
 import json
-import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Protocol
 
 import httpx
-from pydantic import SecretStr
-
-from huflit_qa.config import GenerationSettings
 
 Message = dict[str, str]  # {"role": "system" | "user" | "assistant", "content": ...}
 
@@ -36,104 +32,93 @@ class LLMUnavailableError(RuntimeError):
     pass
 
 
-class GeminiLLM:
-    def __init__(self, cfg: GenerationSettings, key: SecretStr | None):
-        self.model = cfg.model
-        self.url = f"https://generativelanguage.googleapis.com/v1beta/models/{cfg.model}"
-        self.key = key
-        self.generation_config = {"temperature": cfg.temperature, "maxOutputTokens": cfg.max_tokens}
-        self.timeout = httpx.Timeout(cfg.timeout_s, connect=5.0)
+class OllamaLLM:
+    """Client for Ollama's /api/chat endpoint."""
 
-    def _headers(self) -> dict[str, str]:
-        if not self.key or not self.key.get_secret_value().strip():
-            raise LLMUnavailableError("Set GEMINI_API_KEY with a Google AI Studio key.")
-        return {"x-goog-api-key": self.key.get_secret_value()}
+    def __init__(
+        self,
+        model: str,
+        base_url: str = "http://localhost:11434",
+        temperature: float = 0.1,
+        max_tokens: int = 512,
+        num_ctx: int = 4096,
+        timeout_s: float = 120.0,
+    ):
+        self.model = model
+        self.base_url = base_url.rstrip("/")
+        self.options = {"temperature": temperature, "num_predict": max_tokens, "num_ctx": num_ctx}
+        self.timeout = httpx.Timeout(timeout_s, connect=5.0)
 
-    def _payload(self, messages: list[Message]) -> dict:
-        contents = [
-            {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
-            for m in messages
-            if m["role"] != "system"
-        ]
-        system = [{"text": m["content"]} for m in messages if m["role"] == "system"]
-        payload = {"contents": contents, "generationConfig": self.generation_config}
-        if system:
-            payload["systemInstruction"] = {"parts": system}
-        return payload
+    def _payload(self, messages: list[Message], stream: bool) -> dict:
+        return {"model": self.model, "messages": messages, "stream": stream, "options": self.options}
 
-    def available(self) -> tuple[bool, str | None]:
-        try:
-            response = httpx.get(self.url, headers=self._headers(), timeout=5.0)
-            response.raise_for_status()
-        except (httpx.HTTPError, LLMUnavailableError) as exc:
-            return False, str(exc)
-        return True, None
-
-    @staticmethod
-    def _text(data: dict) -> str:
-        candidate: dict = next(iter(data.get("candidates", [])), {})
-        if data.get("promptFeedback", {}).get("blockReason") or candidate.get("finishReason") not in (
-            None,
-            "STOP",
-            "MAX_TOKENS",
-        ):
-            raise LLMUnavailableError("Gemini could not return this answer.")
-        return "".join(
-            p.get("text", "") for p in candidate.get("content", {}).get("parts", []) if not p.get("thought")
+    def _unavailable(self, exc: Exception) -> LLMUnavailableError:
+        return LLMUnavailableError(
+            f"Cannot reach Ollama at {self.base_url} ({exc}). Install it from https://ollama.com, "
+            f"then run `ollama pull {self.model}`."
         )
 
-    def complete(self, messages: list[Message]) -> Completion:
-        start = time.perf_counter()
+    def available(self) -> tuple[bool, str | None]:
+        """Whether Ollama is reachable and the model has been pulled, with a reason if not."""
         try:
-            resp = httpx.post(
-                f"{self.url}:generateContent",
-                headers=self._headers(),
-                json=self._payload(messages),
-                timeout=self.timeout,
-            )
+            resp = httpx.get(f"{self.base_url}/api/tags", timeout=httpx.Timeout(3.0))
             resp.raise_for_status()
-            data = resp.json()
-        except (httpx.HTTPError, ValueError) as exc:
-            raise LLMUnavailableError(f"Gemini request failed: {exc}") from exc
-        text = self._text(data)
-        if not text.strip():
-            raise LLMUnavailableError("Gemini returned no answer.")
-        usage = data.get("usageMetadata", {})
+        except httpx.HTTPError as exc:
+            return False, f"Ollama unreachable at {self.base_url}: {exc}"
+        names = {m.get("name") for m in resp.json().get("models", [])}
+        if self.model in names or f"{self.model}:latest" in names:
+            return True, None
+        return False, f"Model {self.model} not pulled (run `ollama pull {self.model}`)"
+
+    def complete(self, messages: list[Message]) -> Completion:
+        # One retry on 5xx: Ollama can fail the first model load (e.g. a crashing GPU runner) and
+        # succeed on the next attempt with another runner.
+        for attempt in range(2):
+            try:
+                resp = httpx.post(
+                    f"{self.base_url}/api/chat", json=self._payload(messages, False), timeout=self.timeout
+                )
+            except httpx.ConnectError as exc:
+                raise self._unavailable(exc) from exc
+            if resp.status_code < 500:
+                break
+            if attempt == 1:
+                raise LLMUnavailableError(f"Ollama error {resp.status_code}: {resp.text[:300]}")
+        if resp.status_code == 404:
+            raise LLMUnavailableError(
+                f"Model {self.model} not found in Ollama: run `ollama pull {self.model}`."
+            )
+        resp.raise_for_status()
+        data = resp.json()
         return Completion(
-            text,
-            usage.get("promptTokenCount"),
-            usage.get("candidatesTokenCount"),
-            (time.perf_counter() - start) * 1000,
+            text=data["message"]["content"],
+            prompt_tokens=data.get("prompt_eval_count"),
+            completion_tokens=data.get("eval_count"),
+            duration_ms=data["total_duration"] / 1e6 if data.get("total_duration") else None,
         )
 
     def stream(self, messages: list[Message]) -> Iterator[str]:
-        received = finished = False
         try:
             with httpx.stream(
-                "POST",
-                f"{self.url}:streamGenerateContent",
-                params={"alt": "sse"},
-                headers=self._headers(),
-                json=self._payload(messages),
-                timeout=self.timeout,
+                "POST", f"{self.base_url}/api/chat", json=self._payload(messages, True), timeout=self.timeout
             ) as resp:
-                resp.raise_for_status()
+                if resp.status_code == 404:
+                    raise LLMUnavailableError(
+                        f"Model {self.model} not found: run `ollama pull {self.model}`."
+                    )
+                if resp.status_code >= 400:
+                    resp.read()
+                    raise LLMUnavailableError(f"Ollama error {resp.status_code}: {resp.text[:300]}")
                 for line in resp.iter_lines():
-                    if line.startswith("data:"):
-                        event = json.loads(line[5:])
-                        if "error" in event:
-                            raise LLMUnavailableError("Gemini stream failed.")
-                        token = self._text(event)
-                        if token:
-                            received = True
-                            yield token
-                        finished |= any(
-                            c.get("finishReason") is not None for c in event.get("candidates", [])
-                        )
-        except (httpx.HTTPError, ValueError) as exc:
-            raise LLMUnavailableError(f"Gemini stream failed: {exc}") from exc
-        if not received or not finished:
-            raise LLMUnavailableError("Gemini stream ended without a complete answer.")
+                    if not line:
+                        continue
+                    part = json.loads(line)
+                    if part.get("message", {}).get("content"):
+                        yield part["message"]["content"]
+                    if part.get("done"):
+                        return
+        except httpx.ConnectError as exc:
+            raise self._unavailable(exc) from exc
 
 
 @dataclass

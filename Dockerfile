@@ -1,7 +1,8 @@
 # HUFLIT Regulation QA: API + chat page, CPU-only.
+# The LLM runs in a separate Ollama container (see docker-compose.yml).
 #
 #   docker build -t huflit-qa .
-#   docker run -p 8080:8080 -e GEMINI_API_KEY huflit-qa
+#   docker run -p 8080:8080 -e HUFLIT_GENERATION__OLLAMA_URL=http://host.docker.internal:11434 huflit-qa
 
 ARG PYTHON_VERSION=3.11
 
@@ -27,7 +28,8 @@ ENV PATH=/opt/venv/bin:$PATH \
     HF_HOME=/opt/hf \
     HF_HUB_OFFLINE=1 \
     PYTHONUNBUFFERED=1 \
-    HUFLIT_ROOT_DIR=/app
+    HUFLIT_ROOT_DIR=/app \
+    HUFLIT_GENERATION__OLLAMA_URL=http://ollama:11434
 WORKDIR /app
 COPY --chown=app data/index ./data/index
 USER app
