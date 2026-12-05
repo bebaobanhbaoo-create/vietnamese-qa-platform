@@ -45,10 +45,6 @@
     <span id="status">Đang tải dữ liệu…</span>
     <span class="progress" id="progress" hidden><span></span></span>
   </div>
-  <section id="answer-panel" aria-label="Hỏi đáp với Gemini" hidden>
-    <button id="ask" class="btn" type="button">Trả lời bằng Gemini</button>
-    <p id="answer" aria-live="polite" style="white-space: pre-wrap"></p>
-  </section>
   <div class="results" id="out"></div>
 
   <details class="how">
@@ -60,7 +56,7 @@
       <div class="step"><b>4. Embedding</b>MiniLM đa ngôn ngữ (ONNX) mã hóa câu hỏi ngay trong trình duyệt.</div>
       <div class="step"><b>5. Hợp nhất</b>Reciprocal Rank Fusion ghép hai danh sách kết quả.</div>
     </div>
-    <p class="lead" style="font-size:15px;margin-top:14px">Khi bạn chọn “Trả lời bằng Gemini”, hệ thống gửi câu hỏi và các đoạn nguồn liên quan đến Google để tạo câu trả lời có trích dẫn.</p>
+    <p class="lead" style="font-size:15px;margin-top:14px">Bản đầy đủ (chạy local) còn có reranker, bộ lọc nâng cao và <b>hỏi đáp kèm trích dẫn</b> bằng LLM — xem README trên GitHub.</p>
   </details>
 </main>
 
@@ -107,61 +103,19 @@ function syncUrl(query) {
   history.replaceState(null, "", params.toString() ? `?${params}` : location.pathname);
 }
 
-let revision = 0;
-let selection = null;
-let pendingAnswer;
-function resetAnswer() {
-  revision++;
-  selection = null;
-  pendingAnswer?.abort();
-  $("answer-panel").hidden = true;
-  $("answer").textContent = "";
-}
-$("q").addEventListener("input", resetAnswer);
-
-$("ask").onclick = async () => {
-  if (!selection) return;
-  const current = revision;
-  pendingAnswer = new AbortController();
-  $("ask").disabled = true;
-  $("answer").textContent = "Gemini đang đọc các nguồn…";
-  try {
-    const response = await fetch("/api/answer", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(selection), signal: pendingAnswer.signal,
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "Chưa lấy được câu trả lời.");
-    if (current === revision) $("answer").textContent = data.answer;
-  } catch (err) {
-    if (current === revision) $("answer").textContent = err.message;
-  } finally {
-    if (current === revision) $("ask").disabled = false;
-  }
-};
-
 async function run() {
-  resetAnswer();
-  const current = revision;
   const query = $("q").value.trim();
   syncUrl(query);
-  if (query.length < 2 || !index) {
-    $("out").replaceChildren();
-    return;
-  }
+  if (query.length < 2 || !index) return;
   $("out").innerHTML = skeletons(3);
   const start = performance.now();
   const filters = { newest_only: $("newest").checked, doc_type: doctype.value || null };
   const results = index.search(query, await queryVector(query), 8, filters);
-  if (current !== revision) return;
-  selection = { query, chunk_ids: results.slice(0, 5).map((s) => s.chunk_id) };
-  $("answer-panel").hidden = !results.length;
-  $("ask").disabled = false;
   const ms = performance.now() - start;
   const mode = embed ? "BM25 + embedding" : "BM25 (model embedding đang tải)";
   setStatus(`${results.length} kết quả · ${ms.toFixed(0)} ms · ${mode}`, embed ? null : modelProgress);
   $("out").innerHTML = results.length
-    ? results.map((s, i) => sourceCard(s, { n: i + 1, open: i === 0, query })).join("")
+    ? results.map((s, i) => sourceCard(s, { open: i === 0, query })).join("")
     : `<div class="empty">Không tìm thấy đoạn văn bản nào. Thử bỏ bộ lọc hoặc dùng từ khác.</div>`;
 }
 
@@ -208,7 +162,7 @@ if (index) {
       },
     });
     setStatus("Sẵn sàng · BM25 + embedding");
-    if ($("q").value && !$("answer").textContent) run();
+    if ($("q").value) run();
   } catch (err) {
     console.error(err);
     setStatus("Không tải được model embedding; đang tìm bằng BM25.");

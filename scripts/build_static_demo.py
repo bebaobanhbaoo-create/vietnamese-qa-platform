@@ -1,4 +1,4 @@
-"""Export the shipped index for the in-browser search demo.
+"""Export the shipped index for the in-browser search demo (GitHub Pages).
 
     python scripts/build_static_demo.py           # -> deploy/static/data/
 

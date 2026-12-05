@@ -21,7 +21,7 @@ dependencies = [
     "rank-bm25==0.2.2",
     "pyvi==0.1.1",
     "qdrant-client==1.19.1",
-    # Generation (Gemini Developer API)
+    # Generation (local LLM through Ollama)
     "httpx==0.28.1",
     # Serving
     "fastapi==0.162.4",
@@ -54,7 +54,7 @@ huflit-qa = "huflit_qa.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-huflit_qa = ["api/static/*", "generation/gemini.json"]
+huflit_qa = ["api/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
