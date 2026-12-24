@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { checkAnswer, datesPassed } from "../../deploy/cloudflare/check.mjs";
 import { REFUSAL, stream } from "../../deploy/cloudflare/gemini.mjs";
-import { cannedReply } from "../../deploy/cloudflare/router.mjs";
+import { cannedReply, missingExitDocument } from "../../deploy/cloudflare/router.mjs";
 import worker, { maskPersonal } from "../../deploy/cloudflare/worker.mjs";
 
 const yes = { limit: async () => ({ success: true }) };
@@ -36,16 +36,10 @@ test("answers stream from numbered corpus passages", async (t) => {
   assert.ok(out.sources.length <= 16 && out.sources[0].url.startsWith("https://portal.huflit.edu.vn/"));
 });
 
-test("fixed replies, cohort questions and missing documents never call Google", async (t) => {
+test("fixed replies and cohort questions never call Google", async (t) => {
   const google = t.mock.method(globalThis, "fetch", () => { throw Error("unexpected request"); });
   assert.equal((await ask({ message: "chào bạn" })).done.outcome, "chat");
   assert.equal((await ask({ message: "Cần TOEIC bao nhiêu để ra trường?" })).done.outcome, "need_cohort");
-  for (const cohort of [2020, 2025]) {
-    const out = await ask({ message: "Cần TOEIC bao nhiêu để ra trường?", cohort });
-    assert.equal(out.done.outcome, "missing_document");
-    assert.doesNotMatch(out.text, /[4-7]\d0\b/);
-    assert.ok(out.done.office.email);
-  }
   const no = { limit: async () => ({ success: false }) };
   assert.equal((await ask({ message: "điều kiện tốt nghiệp" }, { ...env, ASK_LIMIT: no })).error.code, "rate");
   assert.equal((await ask({ message: "em không muốn sống nữa" }, { ...env, ASK_LIMIT: no })).done.outcome, "support");
@@ -73,6 +67,17 @@ test("provider errors keep the sources and get a code", async (t) => {
   const out = await ask({ message: "điều kiện tốt nghiệp" });
   assert.equal(out.error.code, "quota");
   assert.ok(out.sources.length);
+});
+
+test("a request refused for its region is repeated through the relay", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ error: { message: "User location is not supported for the API use." } }, { status: 400 }));
+  const RELAY = { idFromName: (name) => name, get: (_, options) => {
+    assert.equal(options.locationHint, "wnam");
+    return { fetch: async () => sse("Học lại học phần đó [1].") };
+  } };
+  assert.equal((await ask({ message: "điều kiện tốt nghiệp" })).error.code, "region");
+  assert.equal((await ask({ message: "điều kiện tốt nghiệp" }, { ...env, RELAY })).done.outcome, "answered");
 });
 
 test("a silent attempt is retried once on the fallback model", async (t) => {
@@ -110,6 +115,12 @@ test("fixed replies only catch whole messages", () => {
   assert.equal(cannedReply("chào bạn, cho mình hỏi học phí", meta), null);
   assert.equal(cannedReply("làm từ từ thôi", meta), null);
   assert.equal(cannedReply("Điểm của em là 3.2 có được học bổng không", meta), null);
+});
+
+test("a cohort without its exit document is not answered from another one", () => {
+  const missing = [{ cohort_from: 2019, cohort_to: 2022, title: "x" }];
+  assert.equal(missingExitDocument("cần TOEIC bao nhiêu", 2020, missing).title, "x");
+  assert.equal(missingExitDocument("cần TOEIC bao nhiêu", 2023, missing), null);
 });
 
 test("contact details and student codes are masked", () => {

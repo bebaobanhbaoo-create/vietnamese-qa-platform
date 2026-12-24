@@ -9,6 +9,7 @@ const AGE_DECAY = 0.85; // a notice loses 15% per year behind the newest one; re
 const SYNONYMS = [
   [/\b(rot|truot|no) (mon|hoc phan)\b/, "không đạt học phần học lại"],
   [/\btien hoc\b/, "học phí"],
+  [/\bthi (ho|thay)\b/, "thi thay nhờ thi hộ"],
   [/\bra truong\b/, "tốt nghiệp chuẩn đầu ra"],
   [/\b(toeic|ielts|toefl|hsk|topik|jlpt)\b/, "chuẩn đầu ra ngoại ngữ"],
   [/\bgpa\b/, "điểm trung bình"],
@@ -96,10 +97,16 @@ export function createRetriever(chunks, index) {
   return { search };
 }
 
-// The part of a long passage that matches the question best, cut on line breaks where possible.
+// A long passage is cut to its opening, where notices state their dates, plus the part that matches
+// the question best.
 export function excerpt(text, query, maxWords) {
-  const words = text.split(/(?<=\s)/);
-  if (words.length <= maxWords) return text;
+  const all = text.split(/(?<=\s)/);
+  if (all.length <= maxWords) return text;
+  const opening = Math.floor(maxWords / 2);
+  return `${all.slice(0, opening).join("").trim()}\n${bestWindow(all.slice(opening), query, maxWords - opening)}`;
+}
+
+function bestWindow(words, query, maxWords) {
   const wanted = new Set(tokens(expand(query)));
   const hits = words.map((w, i) => {
     const [a] = tokens(w), [b] = tokens(words[i + 1] || "");
