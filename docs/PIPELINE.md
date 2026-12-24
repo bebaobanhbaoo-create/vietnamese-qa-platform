@@ -39,7 +39,7 @@ Without Airflow, the same steps run one by one: `huflit-qa run-step snapshot`, `
 
 ## Without a computer left on
 
-[`refresh-data.yml`](../.github/workflows/refresh-data.yml) runs the same steps on GitHub Actions every Monday and opens a pull request instead of publishing. A new regulation needs an entry in `data/doc_status.json` before the chat builds; scanned PDFs still have to be transcribed by hand.
+[`refresh-data.yml`](../.github/workflows/refresh-data.yml) runs the same steps on GitHub Actions every Monday and opens a pull request instead of publishing (or an issue with the link, if the repository does not allow Actions to open pull requests). A new regulation needs an entry in `data/doc_status.json` before the chat builds; scanned PDFs still have to be transcribed by hand.
 
 ## What the first live run caught
 

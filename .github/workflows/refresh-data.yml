@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write   # used when the repository does not let Actions open pull requests
 
 concurrency: refresh-data
 
@@ -41,7 +42,8 @@ jobs:
           done
       - name: Open or update the pull request
         run: |
-          if git diff --quiet -- data/index/chunks.json; then echo "Nothing new on the portal."; exit 0; fi
+          git add --renormalize data
+          if git diff --cached --quiet -- data/index/chunks.json; then echo "Nothing new on the portal."; exit 0; fi
           worker=$(node scripts/build_worker_data.mjs 2>&1 | grep -E "passages|Error:" | tail -1)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -52,5 +54,8 @@ jobs:
           body=$(printf '%s\n' "Dữ liệu mới từ portal." "" "- Kiểm tra bản chat: \`$worker\`" \
             "- Nếu báo thiếu mục trong \`data/doc_status.json\`: thêm phạm vi khóa của quy chế mới rồi mới merge." \
             "- Merge xong cần chạy \`npm run deploy\`.")
-          gh pr create --base main --head "$BRANCH" --title "chore(data): cập nhật dữ liệu portal hằng tuần" --body "$body" ||
-            gh pr edit "$BRANCH" --body "$body"
+          title="chore(data): cập nhật dữ liệu portal hằng tuần"
+          if gh pr edit "$BRANCH" --body "$body" 2>/dev/null; then exit 0; fi
+          if gh pr create --base main --head "$BRANCH" --title "$title" --body "$body"; then exit 0; fi
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+          gh issue create --title "Dữ liệu portal có bài mới" --body "$(printf '%s\n' "Mở PR tại: $link" "" "$body")"
