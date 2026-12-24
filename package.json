@@ -1,0 +1,13 @@
+{
+  "name": "huflit-qa-chat",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build_worker_data.mjs",
+    "test": "npm run build && node --test \"tests/cloudflare/*.test.mjs\"",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

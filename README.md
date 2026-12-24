@@ -4,7 +4,7 @@
 
 Ask a question in Vietnamese about the academic regulations and announcements of HUFLIT (Ho Chi Minh City University of Foreign Languages – Information Technology); get an answer that cites the regulation articles it comes from, or an explicit "not found" when the sources do not say.
 
-The [live Cloudflare demo](https://huflit-regulation-qa.bebaobanhbaoo.workers.dev/) retrieves regulations in the browser and answers with cited sources through a server-side Gemini API call. See [Cloudflare deployment](docs/DEMO.md) for setup.
+The [live Cloudflare demo](https://huflit-regulation-qa.bebaobanhbaoo.workers.dev/) is a chat for students: it understands follow-ups and unaccented typing, applies the rules of the student's intake year, and says which document is missing instead of guessing. See [how it works and how to deploy it](docs/DEMO.md).
 
 ![Asking for the credit limit per semester: sources appear first, then a streamed answer citing Điều 9 of the 2021 regulation](docs/demo.gif)
 
@@ -69,7 +69,8 @@ Two findings drive the next step. First, the original labels miss relevant passa
 | Labels on frozen units, projected onto any chunking | Re-chunking would otherwise invalidate every label; all configurations are scored against the same relevant set |
 | Pooled annotation from several systems | Labelling only what one system returns biases the test set towards it |
 | Paired bootstrap on per-query nDCG | 30 dev queries are too few to read differences of a few points without an interval |
-| Retrieval in the browser | BM25 is ported to JavaScript (identical rankings on all 159 test queries) and queries are embedded in the browser with the ONNX build of the same model. 8-bit weights cost 0.014 nDCG@10 (0.621 → 0.607) for a 4× smaller download ([details](docs/DEMO.md)) |
+| Public chat: BM25 in the Worker, no embeddings | Search in the browser needed a 118 MB model that Hugging Face stopped serving to the site. Unaccented words plus word pairs find the same passages with or without tone marks and need no model ([numbers](docs/DEMO.md#search-quality)) |
+| Intake-year table for regulations | "Newest version" is the wrong filter: the 2025 decision does not replace the 2023 certificate table. Each regulation states which intake years it covers, in one reviewed file |
 | Gemini API, fixed refusal sentence, citation check | The server holds the API key; refusals and citation errors are detectable without a judge model |
 
 ## Quickstart

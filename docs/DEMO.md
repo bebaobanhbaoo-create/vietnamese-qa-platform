@@ -1,49 +1,62 @@
-# Cloudflare deployment
+# Public chat on Cloudflare
 
-The [public app](https://huflit-regulation-qa.bebaobanhbaoo.workers.dev/) serves the browser retriever and a same-origin answer endpoint from one Cloudflare Worker. Searching uses the local browser index. Selecting **Trả lời bằng Gemini** sends the question and up to five ranked passage IDs to the Worker. It resolves the IDs against its own copy of the corpus and calls Google AI Studio with the numbered passages. The Python CLI and FastAPI use the same model and Vietnamese instructions.
+The [public chat](https://huflit-regulation-qa.bebaobanhbaoo.workers.dev/) is one Cloudflare Worker: a static page plus `POST /api/chat`. Everything after the student presses **Hỏi** happens in the Worker, so a phone downloads no model.
 
-## Build and deploy
-
-Run from the repository root with Python 3.11 and Node 22 or later:
-
-```sh
-python -m pip install numpy==2.3.5 qdrant-client==1.19.1
-python scripts/build_static_demo.py
-npx wrangler@4 login
-npx wrangler@4 secret put GEMINI_API_KEY
-npx wrangler@4 deploy
+```
+message -> fixed replies (greeting, personal data, crisis)
+        -> follow-up rewritten into a full question (Gemini, only when there is history)
+        -> intake year known? exit requirements are never answered without it
+        -> BM25 on unaccented words, limited to the rules of that intake year
+        -> Gemini, streamed -> citation, number and date checks
 ```
 
-Use a Google AI Studio key for the secret. On first use, Wrangler may offer to create the Worker. Its deployment output gives the public URL. To use Cloudflare Workers Builds for subsequent pushes, connect this repository to the same Worker, select branch `main`, use the first two Python commands joined by `&&` as the build command and `npx wrangler@4 deploy` as the deploy command. The API key belongs in the Worker's runtime secrets.
+| File | |
+|---|---|
+| [`data/doc_status.json`](../data/doc_status.json) | Which intake years each regulation covers, what amends it, which documents are missing. Edit this when the university publishes a rule |
+| [`scripts/build_worker_data.mjs`](../scripts/build_worker_data.mjs) | Builds passages and index from `data/index/chunks.json`. Fails on a regulation without a status entry; leaves out notices that name a student |
+| [`deploy/cloudflare/`](../deploy/cloudflare) | `worker` (endpoint), `router` (fixed replies, offices), `retrieval`, `gemini` (prompts), `check` |
+| [`deploy/static/`](../deploy/static) | The page |
 
-For local web development, set `GEMINI_API_KEY` in `.dev.vars` and run `npx wrangler@4 dev` after the build. For Python CLI, FastAPI or Docker Compose, set the key in `.env`. Override the model with Worker variable `GEMINI_MODEL` or Python setting `HUFLIT_GENERATION__MODEL`. The public answer endpoint limits each IP to six requests per minute per Cloudflare location. Search also works while generation is unavailable.
+## Run, test, deploy
 
-## Browser retrieval
+Needs Node 22 or later. No Python.
 
-| Part | Python (`huflit-qa`) | Browser ([deploy/static](../deploy/static)) |
-|---|---|---|
-| Chunks, metadata | `data/index/chunks.json` | exported by `scripts/build_static_demo.py` |
-| BM25 | `rank_bm25.BM25Okapi`, lowercase + whitespace tokens | JavaScript port of the same formula (k1 1.5, b 0.75, ε 0.25), stable sort |
-| Passage vectors | Qdrant (`data/index/qdrant`) | the same float32 vectors, read back from Qdrant |
-| Query vector | `paraphrase-multilingual-MiniLM-L12-v2`, PyTorch | `Xenova/paraphrase-multilingual-MiniLM-L12-v2`, ONNX 8-bit, transformers.js 3.8.0 |
-| Fusion | RRF, k = 60, top 20 per retriever | same |
+```sh
+npm ci
+npm test
+npm run dev                               # http://localhost:8787, reads GEMINI_API_KEY from .env
+npx wrangler login
+npx wrangler secret put GEMINI_API_KEY    # once
+npm run deploy
+```
 
-## Parity with the Python retriever (159 test queries, top 10)
+For Workers Builds use `npm ci && npm run build` and `npx wrangler deploy`. `GEMINI_MODEL` overrides the model.
 
-| | Same order | Mean overlap | Same top-1 |
+## Endpoint
+
+`POST /api/chat` takes `{message, cohort, history, session}` and answers with server-sent events: `meta`, `sources`, `token`…, `done` or `error {code}`. `done.outcome` is `answered`, `refused`, `need_cohort`, `missing_document`, `chat`, `personal` or `support`.
+
+- **Limits** per minute and Cloudflare location: 6 per browser, 40 per IP (a campus shares one), 60 in total. There is no daily cap in the Worker; set one on the key in Google AI Studio. The free Gemini tier refused requests above roughly 15 a minute during testing, and a follow-up uses two.
+- **Privacy:** e-mail addresses, phone numbers and student codes are masked before anything reaches Google. Logs hold outcome, duration and turn count, never the question. On the free Gemini tier Google may use submitted text to improve its products; the page asks people not to enter personal data.
+- **Failure:** an attempt without text after 8 seconds, or refused for quota, is repeated once on `gemini-3.5-flash-lite`; after that the page shows the closest passages.
+
+## Search quality
+
+50 labelled queries, whole corpus, no intake-year filter:
+
+| | Hit@5 | Hit@12 | Hit@12 typed without tone marks |
 |---|---|---|---|
-| BM25 | 159 / 159 | 1.000 | 159 / 159 |
-| Dense, ONNX 8-bit | 4 / 159 | 0.906 | 139 / 159 |
-| Dense, ONNX fp32 (first 60 queries) | 50 / 60 | 0.998 | 58 / 60 |
-| Hybrid, ONNX 8-bit | 21 / 159 | 0.933 | 150 / 159 |
+| Previous page (BM25 only: Hugging Face blocked the embedding model on `workers.dev`) | 0.66 | 0.80 | 0.22 |
+| This Worker | 0.68 | 0.82 | 0.82 |
 
-The fp32 run shows the dense differences come from 8-bit quantisation of the query encoder, not from the port. Effect on quality, 50 labelled queries:
+The Worker does not use embeddings. The hybrid scores in the README belong to the Python package.
 
-| | nDCG@10 | Hit@10 |
-|---|---|---|
-| Python | 0.621 | 0.840 |
-| Browser, 8-bit | 0.607 | 0.840 |
+## Answer check
 
-These numbers were measured while the Python side used FAISS. With Qdrant the Python side scores 0.618 nDCG@10: every score is the same, only the order of exact ties changed ([details](../eval/EXPERIMENTS_2C.md#qdrant-as-the-only-store)).
+[`eval/chat_cases.jsonl`](../eval/chat_cases.jsonl) holds 40 messages with expected outcomes: rules per intake year, unaccented typing, follow-ups, expired deadlines, missing documents, off-topic and prompt-injection attempts. They were written alongside the bot, so they are a regression check, not a benchmark.
 
-The page uses the 8-bit model (118 MB, cached after the first visit) rather than fp32 (470 MB). Until it has loaded, the page searches with BM25 alone and says so.
+```sh
+node scripts/run_chat_eval.mjs --out eval/results/chat_cases.json   # about 4 minutes, calls Gemini
+```
+
+Last run, 24/12/2026, `gemini-3.1-flash-lite`: 40 of 40 as expected; median time to a full answer about 1.5 s ([replies](../eval/results/chat_cases.json)).

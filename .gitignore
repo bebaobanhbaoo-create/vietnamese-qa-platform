@@ -29,3 +29,4 @@ deploy/static/ui.js
 .wrangler/
 .dev.vars*
 node_modules/
+deploy/cloudflare/data/
