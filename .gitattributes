@@ -1,0 +1,3 @@
+# The crawl runs on Windows and on GitHub's Linux machines; without this every line looks changed.
+data/**/*.json text eol=lf
+data/index/qdrant/meta.json text eol=lf
