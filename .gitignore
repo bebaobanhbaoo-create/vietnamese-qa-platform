@@ -26,3 +26,6 @@ deploy/static/ui.js
 
 # Embedded Qdrant lock file (created whenever the index is opened)
 **/qdrant/.lock
+.wrangler/
+.dev.vars*
+node_modules/
