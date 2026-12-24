@@ -8,21 +8,19 @@ The [live Cloudflare demo](https://huflit-regulation-qa.bebaobanhbaoo.workers.de
 
 ![Asking for the credit limit per semester: sources appear first, then a streamed answer citing Điều 9 of the 2021 regulation](docs/demo.gif)
 
-- **Data:** 434 portal pages and their attachments (PDF, scans), crawled, cleaned and split into 1,209 article-level passages; regulation versions dated from their headers.
+- **Data:** 619 portal pages and their attachments (PDF, scans), crawled, cleaned and split into 1,342 article-level passages; regulation versions dated from their headers.
 - **Retrieval:** BM25 + multilingual embeddings fused with Reciprocal Rank Fusion, optional cross-encoder reranking, metadata filters (document type, issuing office, year, newest version) applied inside the vector search, vectors in Qdrant (embedded, or a server in Docker Compose) updated incrementally.
 - **Answers:** Gemini (Google AI Studio) answering only from numbered sources, with `[n]` citations checked automatically.
 - **Evaluation:** pooled relevance labels, chunking-independent scoring, paired bootstrap confidence intervals, answer-level grounding and refusal metrics.
 - **Data pipeline:** weekly Airflow DAG with incremental crawling, attachment download, a data-quality gate, evaluation regression check, automatic rollback and soft deletes ([docs/PIPELINE.md](docs/PIPELINE.md)).
 - **Engineering:** typed package and CLI, FastAPI with streaming and Prometheus metrics, Docker, CI with unit, integration and container tests.
 
-> Status: retrieval and RAG work end to end and are measured on 30 dev queries. The test set is being re-labelled (159 queries, pooled from four systems) before the final configuration is chosen and reported on the held-out split; see [docs/UPGRADE_PLAN.md](docs/UPGRADE_PLAN.md).
-
 ## Architecture
 
 ```mermaid
 flowchart LR
     portal[(portal.huflit.edu.vn)] -->|scrape| raw[pages + attachments]
-    raw -->|process| records[516 flat records]
+    raw -->|process| records[632 flat records]
     records -->|"chunk by Chương / Điều / Khoản"| chunks[chunks + metadata]
     chunks --> bm25[BM25]
     chunks --> dense["Qdrant<br/>(only new or changed chunks embedded)"]
@@ -47,17 +45,16 @@ flowchart LR
 
 ## Results so far
 
-Retrieval, 30 dev queries of the original labels ([2B](eval/EXPERIMENTS_2B.md), [2C](eval/EXPERIMENTS_2C.md)):
+Retrieval, 159 queries judged on pooled candidates; configuration chosen on dev, scored once on test (78 answerable queries, [details](eval/EXPERIMENTS_4.md)):
 
-| Configuration | nDCG@10 | MRR@10 | Hit@10 |
-|---|---|---|---|
-| Baseline: BM25 + MiniLM, original chunker | 0.605 | 0.635 | 0.833 |
-| bge-m3 dense only, original chunker | 0.585 | 0.618 | 0.933 |
-| bge-m3 + structure-aware chunker + bge-reranker-v2-m3 | **0.618** | **0.723** | 0.900 |
+| Hybrid configuration | nDCG@10 | R@10 | Hit@10 | MRR@10 |
+|---|---|---|---|---|
+| Baseline: original chunks, MiniLM | 0.545 | 0.611 | 0.859 | 0.640 |
+| Structure-aware chunks, pyvi BM25, bge-m3 | **0.754** | **0.832** | **0.987** | **0.842** |
 
-Historical answers with Qwen2.5-7B ([phase 3](eval/EXPERIMENTS_3.md)): every answer cites only sources it was shown or refuses; better retrieval removed false refusals (13.3% → 0%).
+The gain is +0.21 nDCG@10, 95% interval [0.14, 0.28]. Labels come from two independent LLM passes (κ 0.90), not from people.
 
-Two findings drive the next step. First, the original labels miss relevant passages that stronger models find: pooling from four systems surfaced 1,413 candidates (+48%) the first annotation never saw, which is why the test set is being re-labelled. Second, a cited answer can still be wrong: the baseline answered "maximum 14 credits" from a 2007 rule that sets 14 as the *minimum*. That is why answers are also reviewed by hand and why chunks carry issue dates and a newest-version flag.
+The shipped index still uses the baseline embedding so that it runs without a 2.3 GB model; the public chat uses its own BM25 (nDCG@10 0.647 on the same test split). A cited answer can still be wrong: of 20 Qwen answers checked against their sources, 15 were faithful, and all 5 failures had valid citations. That is why the chat checks numbers and dates as well.
 
 ## Design decisions
 
@@ -123,7 +120,7 @@ The API image is CPU-only (PyTorch CPU wheels), runs as a non-root user, ships t
 
 ## Data
 
-1,209 chunks from 516 documents (715 regulation, 494 announcement), posted between 07/2020 and 03/2026; see the [data card](docs/DATA_CARD.md). The documents belong to HUFLIT; they are public on the portal and used here for research. The full corpus is kept in a private Hugging Face dataset (`huflit-qa download-data`).
+1,342 chunks from 626 documents (729 regulation, 613 announcement), posted between 07/2020 and 12/2026; see the [data card](docs/DATA_CARD.md). The documents belong to HUFLIT; they are public on the portal and used here for research. The full corpus is kept in a private Hugging Face dataset (`huflit-qa download-data`).
 
 ## Development
 

@@ -1,6 +1,6 @@
 """Retrieval test set stored as JSONL, one query per line.
 
-Fields: ``id``, ``query``, ``relevant_chunk_ids``, ``labelled`` (judged by a human), ``split``
+Fields: ``id``, ``query``, ``relevant_chunk_ids``, ``labelled`` (judged), ``judge`` (``llm``), ``split``
 (dev/test), ``style`` (keyword/question) and ``source`` (who wrote it). Labelled queries with no
 relevant chunk have no answer in the corpus: they are kept for answer-refusal tests but skipped by
 retrieval metrics, as are queries not labelled yet.

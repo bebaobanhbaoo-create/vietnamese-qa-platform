@@ -1,6 +1,6 @@
 # Phase 3: cited answers with a local LLM
 
-> **Interim**, like [2B](EXPERIMENTS_2B.md) and [2C](EXPERIMENTS_2C.md): 30 dev queries, original labels (incomplete, every regulation version marked relevant). Faithfulness is not measured yet: it needs the manual review below.
+> **Interim**, like [2B](EXPERIMENTS_2B.md) and [2C](EXPERIMENTS_2C.md): 30 dev queries, original labels (incomplete, every regulation version marked relevant).
 
 ## Setup
 
@@ -36,7 +36,9 @@ Definitions are in [docs/EVALUATION.md](../docs/EVALUATION.md#answers).
 - Ollama's CUDA 13 runner crashed on the first model load (`CUDA error: shared object initialization failed`); it fell back to another runner and later loads worked. The client surfaces such failures as HTTP 503 in the API.
 - With the model resident, Ollama's `llama-server` holds ~10.5 GB of committed memory. Loading bge-m3 (2.3 GB) in another process then crashed with an access violation on this 16 GB machine. Unloading the model first (`keep_alive: 0`) fixes it. The API loads its retriever at startup, before any LLM call, which avoids the problem unless the model is already resident from another process.
 
-## Faithfulness review (pending)
+## Faithfulness review
+
+Done on 2026-12-25: 15 of 20 answers are faithful, see [EXPERIMENTS_4](EXPERIMENTS_4.md#faithfulness-of-the-qwen-answers).
 
 ```bash
 python scripts/faithfulness_sheet.py eval/results/answers_dev_baseline.answers.jsonl --n 20
