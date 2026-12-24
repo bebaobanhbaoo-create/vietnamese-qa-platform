@@ -9,7 +9,7 @@ import { tokens } from "../deploy/cloudflare/text.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
-const STUDENT_ID = /MSSV\s*:?\s*\d{2}[A-Z]{2}\d+/i; // notices naming one student are not published
+const STUDENT_ID = /MSSV\s*:?\s*(\d{2}[A-Z]{2}\d+|\[đã ẩn\])/i; // notices naming one student are not published
 
 const docKey = (chunk) => chunk.chunk_id.replace(/_d\d+$/, "").replace(/_p\d+$/, "");
 
@@ -34,7 +34,8 @@ export function buildChunks(source, status) {
       national: doc?.status === "national_reference" || undefined, amended: doc?.amended_by,
     };
     const table = status.tables[chunk.chunk_id];
-    if (table) out.push(...splitTable(base, table));
+    if (table?.kind === "penalty") out.push(...splitPenalties(base));
+    else if (table) out.push(...splitTable(base, table));
     else out.push(base);
   }
   for (const extra of status.extra_passages || []) {
@@ -59,10 +60,25 @@ function splitTable(base, table) {
     if (since) from = Number(since[1]);
     if (until) { from = undefined; to = Number(until[1]); }
     const range = until ? `khóa ${to} trở về trước` : `từ khóa ${from}`;
-    return [{ ...base, id: `${base.id}_r${i + 1}`, section: `Chuẩn đầu ra ngành ${major}`, from, to,
+    return [{ ...base, id: `${base.id}_r${i + 1}`, section: `Chuẩn đầu ra ngành ${major}`, from, to, amended: table.amended?.[no],
       text: `Chuẩn đầu ra ngoại ngữ, tin học để tốt nghiệp ngành ${major}, áp dụng ${range}.\n` +
         `Ngoại ngữ (đạt một trong các chứng chỉ sau hoặc tương đương): ${language}.\nTin học: ${it}.` }];
   });
+}
+
+// "Thi hộ | | | Lần 1 | Lần 2" means nothing without the header, so each offence becomes a sentence.
+function splitPenalties(base) {
+  const lines = base.text.split("\n");
+  const rows = lines.filter((line) => /^\| \d+\. \|/.test(line));
+  if (!rows.length) throw new Error(`${base.id} no longer holds the penalty table`);
+  const levels = ["khiển trách", "cảnh cáo", "đình chỉ học tập có thời hạn", "buộc thôi học"];
+  return [{ ...base, text: lines.filter((line) => !line.startsWith("|")).join("\n").trim() }, ...rows.map((row, i) => {
+    const [, offence, ...cells] = row.split("|").slice(1, -1).map((c) => c.trim());
+    const steps = levels.map((level, k) => cells[k] && `${cells[k].toLowerCase()}: ${level}`).filter(Boolean);
+    return { ...base, id: `${base.id}_r${i + 1}`, section: "Khung xử lý kỷ luật sinh viên",
+      text: [`Hành vi vi phạm: ${offence}`, steps.length && `Hình thức xử lý (số lần tính trong cả khóa học): ${steps.join("; ")}.`,
+        cells[4] && `Ghi chú: ${cells[4]}`].filter(Boolean).join("\n") };
+  })];
 }
 
 // term -> "chunk:count,chunk:count"; kept as strings and parsed per query to keep Worker start-up cheap.

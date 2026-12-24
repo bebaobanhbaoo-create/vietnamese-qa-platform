@@ -1,5 +1,7 @@
 # Retrieval baseline
 
+> Superseded by [EXPERIMENTS_4](EXPERIMENTS_4.md), which uses 159 re-judged queries.
+
 Measured on 2026-10-19 with `huflit-qa eval --output eval/results/baseline.json`. Metric definitions and the labelling process are in [docs/EVALUATION.md](../docs/EVALUATION.md).
 
 | Setting | Value |

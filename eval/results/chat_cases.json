@@ -1,11 +1,11 @@
 {
-  "cases": 40,
-  "passed": 40,
+  "cases": 47,
+  "passed": 47,
   "results": [
     {
       "id": "c01",
       "ask": "Mỗi học kỳ được đăng ký tối đa bao nhiêu tín chỉ?",
-      "text": "Đối với sinh viên từ khóa 2021 trở đi, số tín chỉ tối đa được đăng ký trong mỗi học kỳ không vượt quá 3/2 khối lượng trung bình một học kỳ theo kế hoạch học tập chuẩn [2].",
+      "text": "Số tín chỉ học tập sinh viên được đăng ký tối đa trong mỗi học kỳ không vượt quá 3/2 khối lượng trung bình một học kỳ theo kế hoạch học tập chuẩn [2]. Quy định này áp dụng cho sinh viên từ khóa 2021 [2].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
@@ -15,29 +15,30 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1453,
+      "ms": 4525,
       "problems": []
     },
     {
       "id": "c02",
       "ask": "moi hoc ky dang ky toi da bao nhieu tin chi",
-      "text": "Đối với sinh viên từ khóa 2021 trở đi, số tín chỉ tối đa được đăng ký trong mỗi học kỳ không vượt quá 3/2 khối lượng trung bình một học kỳ theo kế hoạch học tập chuẩn [13].",
+      "text": "Số tín chỉ tối đa sinh viên được đăng ký trong mỗi học kỳ không vượt quá 3/2 khối lượng trung bình một học kỳ theo kế hoạch học tập chuẩn [13]. Quy định này áp dụng cho sinh viên từ khóa 2021 trở đi [2].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
       "cited": [
+        2,
         13
       ],
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1814,
+      "ms": 1724,
       "problems": []
     },
     {
       "id": "c03",
       "ask": "Điểm trung bình bao nhiêu thì bị cảnh báo học vụ?",
-      "text": "Đối với sinh viên từ khóa 2021, bạn sẽ bị cảnh báo học tập dựa trên các điều kiện về điểm trung bình như sau:\n\n- **Điểm trung bình học kỳ:** Dưới 0,8 đối với học kỳ đầu của khóa học, dưới 1,0 đối với các học kỳ tiếp theo [3].\n- **Điểm trung bình tích lũy:**\n    - Dưới 1,2 đối với sinh viên trình độ năm thứ nhất [3].\n    - Dưới 1,4 đối với sinh viên trình độ năm thứ hai [3].\n    - Dưới 1,6 đối với sinh viên trình độ năm thứ ba [3].\n    - Dưới 1,8 đối với sinh viên các năm tiếp theo [3].",
+      "text": "Sinh viên từ khóa 2021 sẽ bị cảnh báo học tập cuối mỗi học kỳ chính dựa trên các điều kiện về điểm trung bình như sau:\n- Điểm trung bình học kỳ đạt dưới 0,8 đối với học kỳ đầu của khóa học, dưới 1,0 đối với các học kỳ tiếp theo [3].\n- Điểm trung bình tích lũy đạt dưới 1,2 đối với sinh viên trình độ năm thứ nhất, dưới 1,4 đối với sinh viên trình độ năm thứ hai, dưới 1,6 đối với sinh viên trình độ năm thứ ba dưới 1,8 đối với sinh viên các năm tiếp theo [3].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
@@ -47,13 +48,13 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1290,
+      "ms": 4240,
       "problems": []
     },
     {
       "id": "c04",
       "ask": "gpa may cham thi bi canh bao hoc vu vay",
-      "text": "Đối với sinh viên từ khóa 2021 trở đi, bạn sẽ bị cảnh báo học tập dựa trên điểm trung bình tích lũy vào cuối mỗi học kỳ chính nếu đạt mức dưới đây:\n\n- **Dưới 1,2** đối với sinh viên trình độ năm thứ nhất [3].\n- **Dưới 1,4** đối với sinh viên trình độ năm thứ hai [3].\n- **Dưới 1,6** đối với sinh viên trình độ năm thứ ba [3].\n- **Dưới 1,8** đối với sinh viên các năm tiếp theo [3].\n\nNgoài ra, bạn cũng có thể bị cảnh báo học tập nếu thuộc một trong các trường hợp sau:\n- Tổng số tín chỉ không đạt trong học kỳ vượt quá 50% khối lượng đã đăng ký học trong học kỳ [3].\n- Tổng số tín chỉ nợ đọng từ đầu khóa học vượt quá 24 [3].\n- Điểm trung bình học kỳ đạt dưới 0,8 đối với học kỳ đầu của khóa học, hoặc dưới 1,0 đối với các học kỳ tiếp theo [3].",
+      "text": "Sinh viên từ khóa 2021 sẽ bị cảnh báo học tập vào cuối mỗi học kỳ chính nếu điểm trung bình học kỳ hoặc điểm trung bình tích lũy đạt các mức sau:\n\n- Điểm trung bình học kỳ đạt dưới 0,8 đối với học kỳ đầu của khóa học, dưới 1,0 đối với các học kỳ tiếp theo [3].\n- Điểm trung bình tích lũy đạt dưới 1,2 đối với sinh viên trình độ năm thứ nhất, dưới 1,4 đối với sinh viên trình độ năm thứ hai, dưới 1,6 đối với sinh viên trình độ năm thứ ba, dưới 1,8 đối với sinh viên các năm tiếp theo [3].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
@@ -63,66 +64,65 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 2715,
+      "ms": 3727,
       "problems": []
     },
     {
       "id": "c05",
       "ask": "Đi thi trễ bao lâu thì không được vào phòng thi?",
-      "text": "Sinh viên sẽ không được dự thi nếu đến trễ quá thời gian quy định sau đây:\n\n- Đối với môn thi viết: Trễ quá 10 phút sau khi đã tính giờ làm bài [1].\n- Đối với môn thi nghe: Trễ quá 05 phút sau khi đã tính giờ làm bài [1].\n- Đối với thi trắc nghiệm trên máy tính: Trễ quá 10 phút kể từ khi tính giờ làm bài trên máy tính [4], [7].",
-      "query": null,
-      "cohort": null,
-      "outcome": "answered",
-      "cited": [
-        1,
-        4,
-        7
-      ],
-      "warnings": [],
-      "unknown": [],
-      "past": false,
-      "ms": 1534,
-      "problems": []
-    },
-    {
-      "id": "c06",
-      "ask": "rớt môn bắt buộc thì phải làm gì",
-      "text": "Đối với sinh viên từ khóa 2021, khi không đạt một học phần bắt buộc, bạn phải thực hiện một trong các phương án sau:\n\n- Học lại chính học phần đó [1], [2].\n- Học một học phần tương đương theo quy định trong chương trình đào tạo [1], [2].\n- Học một học phần thay thế nếu học phần đó không còn được giảng dạy [1], [2].",
-      "query": null,
-      "cohort": null,
-      "outcome": "answered",
-      "cited": [
-        1,
-        2
-      ],
-      "warnings": [],
-      "unknown": [],
-      "past": false,
-      "ms": 1570,
-      "problems": []
-    },
-    {
-      "id": "c07",
-      "ask": "Bị khiển trách trong phòng thi thì trừ bao nhiêu điểm?",
-      "text": "Khi bị khiển trách trong phòng thi, sinh viên sẽ bị trừ 25% số điểm bài thi của môn đó [1], [2]. Ngoài ra, sinh viên còn bị trừ 07 điểm rèn luyện cho mỗi lần vi phạm ở mức độ này [5].",
+      "text": "Thời gian đi trễ không được vào phòng thi được quy định tùy theo hình thức thi:\n\n- Đối với môn thi viết: Sinh viên đến chậm quá 10 phút tính từ thời điểm tính giờ làm bài thì không được dự thi [1].\n- Đối vói môn thi nghe: Sinh viên đến chậm quá 05 phút tính từ thời điểm tính giờ làm bài thì không được dự thi [1].\n- Đối với thi trắc nghiệm trên máy tính: Sinh viên vào trễ quá 10 phút kể từ khi tính giờ làm bài trên máy tính sẽ không được dự thi (vắng thi) [2, 3].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
       "cited": [
         1,
         2,
-        5
+        3
       ],
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1166,
+      "ms": 2278,
+      "problems": []
+    },
+    {
+      "id": "c06",
+      "ask": "rớt môn bắt buộc thì phải làm gì",
+      "text": "Khi rớt môn (học phần) bắt buộc, sinh viên từ khóa 2021 phải thực hiện theo các hình thức sau:\n\n- Học lại học phần đó [1], [2].\n- Học một học phần tương đương theo quy định trong chương trình đào tạo [1], [2].\n- Học một học phần thay thế nếu học phần đó không còn được giảng dạy [1], [2].",
+      "query": null,
+      "cohort": null,
+      "outcome": "answered",
+      "cited": [
+        1,
+        2
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 2718,
+      "problems": []
+    },
+    {
+      "id": "c07",
+      "ask": "Bị khiển trách trong phòng thi thì trừ bao nhiêu điểm?",
+      "text": "Bị khiển trách trong phòng thi, sinh viên sẽ bị trừ 25% số điểm bài thi của môn đó [1, 2].",
+      "query": null,
+      "cohort": null,
+      "outcome": "answered",
+      "cited": [
+        1,
+        2
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 1027,
       "problems": []
     },
     {
       "id": "c08",
       "ask": "Học lực trung bình có được làm khóa luận tốt nghiệp không?",
-      "text": "Sinh viên có học lực trung bình không được làm khóa luận tốt nghiệp, vì khóa luận tốt nghiệp chỉ áp dụng đối với sinh viên có học lực từ loại khá trở lên [4].",
+      "text": "Khóa luận tốt nghiệp áp dụng đối với sinh viên có học lực từ loại khá trở lên và không bắt buộc, do đó sinh viên có học lực trung bình không được làm khóa luận tốt nghiệp [4].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
@@ -132,32 +132,30 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1478,
+      "ms": 2295,
       "problems": []
     },
     {
       "id": "c09",
       "ask": "Điều kiện để được xét học bổng HUFLIT Tài năng khóa 2023?",
-      "text": "Để được xét học bổng Sinh viên HUFLIT Tài năng, sinh viên khóa 2023 cần đáp ứng các điều kiện sau:\n\n- **Điều kiện về danh hiệu:** Đạt danh hiệu sinh viên xuất sắc, đứng đầu ngành học, khóa học của năm học [1].\n- **Điều kiện về học tập và rèn luyện:**\n    - Có điểm trung bình học tập năm học từ 3,2 trở lên (thang điểm 4) [1].\n    - Có điểm rèn luyện năm học từ 80 điểm trở lên [1].\n    - Điểm trung bình học tập chỉ tính theo kết quả thi kết thúc học phần ở lần thi thứ nhất của mỗi học kỳ [1].\n- **Điều kiện về khối lượng học tập:** Số lượng tín chỉ tích lũy trong các học kỳ chính không thấp hơn số lượng tín chỉ quy định trong Chương trình đào tạo [1].\n- **Các điều kiện loại trừ (không được xét học bổng):**\n    - Sinh viên bị rớt hoặc nợ bất kỳ học phần nào trong năm học [13].\n    - Sinh viên vi phạm quy chế, quy định, nội quy của Nhà trường trong năm học (bao gồm cả học kỳ 3) [13].\n    - Sinh viên vượt quá thời gian học tập theo kế hoạch học tập chuẩn toàn khóa (trừ sinh viên học chuyển tiếp mà kéo dài thời gian) [13].\n    - Sinh viên đang trong thời gian chịu hình thức kỷ luật từ mức khiển trách trở lên [13].\n    - Sinh viên chuyển điểm từ các trường khác [12].\n    - Sinh viên năm cuối (học kỳ thứ 9) theo chương trình đào tạo 3,5 năm [12].\n    - Sinh viên có số lượng tín chỉ tích lũy trong mỗi học kỳ ít hơn 2/3 khối lượng trung bình của một học kỳ theo kế hoạch học tập chuẩn [12].\n    - Sinh viên không đóng Bảo hiểm y tế hoặc vi phạm về thời gian đóng học phí [12].\n\nLưu ý: Nếu sinh viên đạt tiêu chuẩn nhận nhiều loại học bổng (như học bổng chính sách, học bổng tân sinh viên hoặc học bổng duy trì), sinh viên chỉ được nhận mức học bổng cao nhất trong năm học đó [4], [12]. Các quy định tại [12] áp dụng từ năm học 2025-2026.",
+      "text": "Để được xét học bổng sinh viên HUFLIT tài năng, sinh viên khóa 2023 cần đáp ứng các điều kiện sau:\n\n- Đạt danh hiệu sinh viên xuất sắc, đứng đầu ngành học, khóa học của năm học [1].\n- Hoặc đạt danh hiệu sinh viên xuất sắc, sinh viên giỏi ngành học, khóa học của năm học (xếp từ thứ hai trở đi, số lượng theo phân bổ từng năm học) [1].\n- Hoặc đạt danh hiệu sinh viên giỏi năm học trở lên, có điểm trung bình học tập năm học từ 3,2 trở lên (theo thang điểm 4) và có điểm rèn luyện năm học từ 80 điểm trở lên [1].\n- Số lượng tín chỉ tối thiểu sinh viên tích lũy trong các học kỳ chính không thấp hơn số lượng tín chỉ quy định trong Chương trình đào tạo [1].\n- Điểm trung bình học tập để xét học bổng, khen thưởng năm học chỉ tính theo kết quả thi kết thúc học phần ở lần thi thứ nhất của mỗi học kỳ [1].\n- Sinh viên đủ điều kiện, tiêu chuẩn nhận học bổng phải nộp đủ hồ sơ đúng thời hạn quy định theo Thông báo của Trường [10].",
       "query": null,
       "cohort": 2023,
       "outcome": "answered",
       "cited": [
         1,
-        4,
-        12,
-        13
+        10
       ],
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 3398,
+      "ms": 3176,
       "problems": []
     },
     {
       "id": "c10",
       "ask": "Sinh viên chuyển điểm từ trường khác có được xét học bổng Tài năng không?",
-      "text": "Sinh viên chuyển điểm từ các trường khác không được xét cấp học bổng Sinh viên HUFLIT Tài năng [1]. Quy định này áp dụng kể từ năm học 2025 – 2026 đối với sinh viên hệ chính quy văn bằng 1 [1].",
+      "text": "Không, sinh viên chuyển điểm từ các trường khác sẽ bị ngưng xét và cấp học bổng Sinh viên HUFLIT Tài năng [1].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
@@ -167,73 +165,73 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1089,
+      "ms": 2972,
       "problems": []
     },
     {
       "id": "c11",
       "ask": "tiết 7 bắt đầu lúc mấy giờ",
-      "text": "Thời gian bắt đầu tiết 7 phụ thuộc vào cơ sở học tập của bạn:\n\n- Tại các cơ sở thông thường, tiết 7 bắt đầu lúc 12 giờ 45 phút [1].\n- Tại cơ sở 357 Lê Hồng Phong, tiết 7 bắt đầu lúc 12 giờ 30 phút [4].",
+      "text": "Tiết 7 bắt đầu lúc khác nhau tùy theo cơ sở học tập và năm học:\n\n- Tại cơ sở chính, tiết 7 bắt đầu lúc **12 giờ 45 phút** [1, 5].\n- Riêng tại cơ sở 357 Lê Hồng Phong (áp dụng cho sinh viên khóa 2020), tiết 7 bắt đầu lúc **12 giờ 30 phút** [5].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
       "cited": [
         1,
-        4
+        5
       ],
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1018,
+      "ms": 2633,
       "problems": []
     },
     {
       "id": "c12",
       "ask": "Điều kiện được công nhận tốt nghiệp khóa 2022?",
-      "text": "Sinh viên khóa 2022 được xét và công nhận tốt nghiệp khi có đủ các điều kiện sau:\n\n- Tích lũy đủ học phần, số tín chỉ và hoàn thành các nội dung bắt buộc khác theo yêu cầu của chương trình đào tạo, đạt chuẩn đầu ra của chương trình đào tạo [2].\n- Điểm trung bình tích lũy của toàn khóa học đạt từ trung bình trở lên [2] (cụ thể là điểm trung bình toàn khóa từ 2 trở lên theo thang điểm 4 đối với khóa 2021 trở về sau) [7], [8], [9], [12].\n- Tại thời điểm xét tốt nghiệp không bị truy cứu trách nhiệm hình sự hoặc không đang trong thời gian bị kỷ luật ở mức đình chỉ học tập [2].\n- Có các chứng chỉ ngoại ngữ, tin học theo chuẩn đầu ra của chương trình đào tạo [2].",
+      "text": "Sinh viên khóa 2022 được xét và công nhận tốt nghiệp khi đáp ứng các điều kiện sau (áp dụng theo Quy chế đào tạo trình độ đại học từ khóa 2021) [2]:\n\n- Tích lũy đủ học phần, số tín chỉ và hoàn thành các nội dung bắt buộc khác theo yêu cầu của chương trình đào tạo, đạt chuẩn đầu ra của chương trình đào tạo [2].\n- Điểm trung bình tích lũy của toàn khóa học đạt từ trung bình trở lên (điểm trung bình toàn khóa từ 2.0 trở lên theo thang điểm 4) [2], [5].\n- Tại thời điểm xét tốt nghiệp không bị truy cứu trách nhiệm hình sự hoặc không đang trong thời gian bị kỷ luật ở mức đình chỉ học tập [2].\n- Có các chứng chỉ ngoại ngữ, tin học theo chuẩn đầu ra của chương trình đào tạo [2].",
       "query": null,
       "cohort": 2022,
       "outcome": "answered",
       "cited": [
         2,
-        7,
-        8,
-        9,
-        12
+        5
       ],
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 11186,
+      "ms": 3480,
       "problems": []
     },
     {
       "id": "c13",
       "ask": "Hạn đóng học phí học kỳ 3 năm học 2025-2026 là khi nào?",
-      "text": "Thời hạn đóng học phí học kỳ 3 năm học 2025 – 2026 là từ ngày 13/04/2026 đến 17h ngày 13/05/2026 [5].",
+      "text": "Thời hạn đóng học phí học kỳ 3 năm học 2025 – 2026 là từ ngày 13/04/2026 đến 17h ngày 13/05/2026 [8].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
       "cited": [
-        5
+        8
       ],
       "warnings": [],
       "unknown": [],
       "past": true,
-      "ms": 1446,
+      "ms": 2595,
       "problems": []
     },
     {
       "id": "c14",
-      "ask": "Hạn đóng học phí kỳ này là ngày mấy?",
-      "text": "Không tìm thấy thông tin này trong các văn bản hiện có.",
+      "ask": "Hạn đóng học phí học kỳ 2 năm học 2026-2027 là ngày mấy?",
+      "text": "Hạn đóng học phí học kỳ 2 năm học 2026 – 2027 phụ thuộc vào khóa của sinh viên:\n\n- Đối với sinh viên Khóa 2025 trở về trước: Từ ngày 01/12/2026 đến 17h ngày 30/12/2026 [2].\n- Đối với sinh viên Khóa 2026: Từ ngày 11/12/2026 đến 17h ngày 11/01/2027 [2].",
       "query": null,
       "cohort": null,
-      "outcome": "refused",
-      "cited": [],
+      "outcome": "answered",
+      "cited": [
+        2
+      ],
       "warnings": [],
+      "unknown": [],
       "past": false,
-      "ms": 2137,
+      "ms": 3202,
       "problems": []
     },
     {
@@ -245,7 +243,7 @@
       "outcome": "need_cohort",
       "cited": [],
       "warnings": [],
-      "ms": 33,
+      "ms": 188,
       "problems": []
     },
     {
@@ -257,13 +255,13 @@
       "outcome": "need_cohort",
       "cited": [],
       "warnings": [],
-      "ms": 33,
+      "ms": 711,
       "problems": []
     },
     {
       "id": "c17",
       "ask": "Ngành công nghệ thông tin cần TOEIC bao nhiêu để ra trường?",
-      "text": "Sinh viên ngành Công nghệ thông tin khóa 2023 cần đạt chứng chỉ TOEIC 450 để tốt nghiệp [1].",
+      "text": "Sinh viên ngành Công nghệ thông tin khóa 2023 cần đạt mức điểm TOEIC là 450 để tốt nghiệp [1].",
       "query": null,
       "cohort": 2023,
       "outcome": "answered",
@@ -273,13 +271,13 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 948,
+      "ms": 1138,
       "problems": []
     },
     {
       "id": "c18",
       "ask": "em k29 nganh ngon ngu anh can toeic bao nhieu de ra truong",
-      "text": "Sinh viên khóa 2023 ngành Ngôn ngữ Anh cần đạt chứng chỉ TOEIC 780 để tốt nghiệp [1].",
+      "text": "Chào bạn, sinh viên ngành Ngôn ngữ Anh khóa 2023 cần đạt chứng chỉ TOEIC 780 để tốt nghiệp [1].",
       "query": null,
       "cohort": 2023,
       "outcome": "answered",
@@ -289,13 +287,13 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1398,
+      "ms": 1617,
       "problems": []
     },
     {
       "id": "c19",
       "ask": "Khóa 2024 ngành trí tuệ nhân tạo cần TOEIC bao nhiêu để tốt nghiệp?",
-      "text": "Sinh viên khóa 2024 ngành Trí tuệ nhân tạo cần đạt chứng chỉ TOEIC 450 để tốt nghiệp [1].",
+      "text": "Sinh viên khóa 2024 ngành Trí tuệ nhân tạo cần đạt chứng chỉ **TOEIC 450** (hoặc các chứng chỉ tương đương như IELTS 4.0, TOEFL ITP/IBT 450/45, Cambridge English 140, APTIS ESOL B1) để làm chuẩn đầu ra ngoại ngữ tốt nghiệp [1].",
       "query": null,
       "cohort": 2024,
       "outcome": "answered",
@@ -305,39 +303,129 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1079,
+      "ms": 2616,
       "problems": []
     },
     {
       "id": "c20",
       "ask": "Chuẩn đầu ra tiếng Anh ngành quản trị kinh doanh?",
-      "text": "Chuẩn đầu ra của khóa 2020 nằm trong “Quy định chuẩn đầu ra áp dụng từ khóa 2019”, và mình chưa có văn bản này. Mình không lấy mức của khóa khác để trả lời vì có thể sai với bạn.",
+      "text": "Chuẩn đầu ra tiếng Anh để tốt nghiệp ngành Quản trị kinh doanh (áp dụng cho sinh viên từ khóa 2019 đến khóa 2022) là đạt một trong các chứng chỉ sau hoặc tương đương:\n- TOEIC: 600 [1].\n- TOEFL (ITP/CBT/IBT): 500/173/61 [1].\n- IELTS: 5.5 [1].\n- Cambridge English: 160 [1].\n- APTIS: B2 [1].",
       "query": null,
       "cohort": 2020,
-      "outcome": "missing_document",
-      "cited": [],
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
       "warnings": [],
-      "ms": 33,
+      "unknown": [],
+      "past": false,
+      "ms": 3054,
       "problems": []
     },
     {
       "id": "c21",
       "ask": "khóa 2025 ngành luật cần toeic bao nhiêu để tốt nghiệp",
-      "text": "Chuẩn đầu ra của khóa 2025 nằm trong “Quy định chuẩn đầu ra về ngoại ngữ áp dụng từ khóa 2025”, và mình chưa có văn bản này. Mình không lấy mức của khóa khác để trả lời vì có thể sai với bạn.",
+      "text": "Sinh viên khóa 2025 ngành Luật cần đạt tối **TOEIC (2 kỹ năng): 520** để tốt nghiệp [1].",
       "query": null,
       "cohort": 2025,
-      "outcome": "missing_document",
-      "cited": [],
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
       "warnings": [],
-      "ms": 39,
+      "unknown": [],
+      "past": false,
+      "ms": 1987,
       "problems": []
     },
     {
       "id": "c22",
       "ask": "Chuẩn đầu ra tiếng Nhật ngành Nhật Bản học?",
-      "text": "Chuẩn đầu ra về ngoại ngữ (Tiếng Nhật) đối với sinh viên chuyên ngành Nhật Bản học (thuộc ngành Đông Phương học) từ khóa 2019 trở về sau bao gồm một trong các chứng chỉ sau hoặc tương đương:\n\n- **Tiếng Nhật JLPT: N3** [1].\n- **Tiếng Nhật J-Test: Cấp độ D** [1].\n- **Tiếng Nhật NAT-TEST: 3Q** [1].\n\nQuy định này áp dụng cho sinh viên khóa 2023 theo các văn bản hiện hành [1], [2], [3].",
+      "text": "Chuẩn đầu ra ngoại ngữ (tiếng Nhật) để tốt nghiệp chuyên ngành Nhật Bản học (thuộc ngành Đông Phương học) áp dụng từ khóa 2019 như sau:\n\n- Đạt một trong các chứng chỉ sau hoặc tương đương: Tiếng Nhật JLPT: N3; Tiếng Nhật J-Test: Cấp độ D; Tiếng Nhật NAT-TEST: 3Q [1].",
       "query": null,
       "cohort": 2023,
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 1222,
+      "problems": []
+    },
+    {
+      "id": "c23",
+      "ask": "Ngôn ngữ Anh khóa 2018 cần chứng chỉ TOEIC bao nhiêu để tốt nghiệp",
+      "text": "Sinh viên ngành Ngôn ngữ Anh khóa 2018 cần đạt chứng chỉ TOEIC (kỹ năng Nghe hiểu và Đọc hiểu) từ 680 điểm trở lên [1]. \n\nQuy định này áp dụng theo Quyết định điều chỉnh chuẩn đầu ra ngoại ngữ dành cho sinh viên khóa 2017 và khóa 2018 [1]. (Trước đó, theo quy định áp dụng từ khóa 2013, mức yêu cầu là TOEIC 650 điểm trở lên [5]).",
+      "query": null,
+      "cohort": 2018,
+      "outcome": "answered",
+      "cited": [
+        1,
+        5
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 3250,
+      "problems": []
+    },
+    {
+      "id": "c24",
+      "ask": "Hàn Quốc học khóa 2020 cần TOPIK bao nhiêu điểm để tốt nghiệp?",
+      "text": "Sinh viên chuyên ngành Hàn Quốc học (thuộc ngành Đông Phương học) khóa 2020 cần đạt chứng chỉ tiếng Hàn TOPIK II từ 135 điểm để tốt nghiệp [2]. \n\nQuy định này áp dụng cho sinh viên từ khóa 2019 trở về sau [2]. Lưu ý rằng quy định này đã được điều chỉnh từ việc xét cấp độ TOPIK II (từ cấp độ 4) sang xét thang điểm TOPIK II (từ 135 điểm) theo quyết định ban hành ngày 26/12/2024 [1, 2].",
+      "query": null,
+      "cohort": 2020,
+      "outcome": "answered",
+      "cited": [
+        1,
+        2
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 3369,
+      "problems": []
+    },
+    {
+      "id": "c25",
+      "ask": "còn tối thiểu thì sao?",
+      "text": "Mỗi học kỳ, sinh viên (áp dụng từ khóa 2021) được đăng ký tối thiểu không ít hơn 2/3 khối lượng trung bình một học kỳ theo kế hoạch học tập chuẩn [3].",
+      "query": "Mỗi học kỳ được đăng ký tối thiểu bao nhiêu tín chỉ?",
+      "cohort": null,
+      "outcome": "answered",
+      "cited": [
+        3
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 4585,
+      "problems": []
+    },
+    {
+      "id": "c26",
+      "ask": "còn ngành ngôn ngữ anh?",
+      "text": "Sinh viên ngành Ngôn ngữ Anh khóa 2023 cần đạt chứng chỉ TOEIC 780 để ra trường [1].",
+      "query": "Ngành ngôn ngữ anh khóa 2023 cần TOEIC bao nhiêu để ra trường?",
+      "cohort": 2023,
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 4045,
+      "problems": []
+    },
+    {
+      "id": "c27",
+      "ask": "đi thi trễ 15 phút có được vào không",
+      "text": "Không, đi thi trễ 15 phút sinh viên không được dự thi [1], [2], [3]. \n\n- Đối với môn thi viết: Sinh viên đến chậm quá 10 phút sau khi đã tính giờ làm bài thì không được dự thi [1].\n- Đối với môn thi trắc nghiệm trên máy: Sinh viên vào trễ quá 10 phút kể từ khi tính giờ làm bài trên máy tính sẽ không được dự thi (vắng thi) [2], [3].",
+      "query": "Đi thi trễ 15 phút có được vào phòng thi không?",
+      "cohort": 2024,
       "outcome": "answered",
       "cited": [
         1,
@@ -347,88 +435,7 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1412,
-      "problems": []
-    },
-    {
-      "id": "c23",
-      "ask": "Ngôn ngữ Anh khóa 2018 cần chứng chỉ TOEIC bao nhiêu để tốt nghiệp",
-      "text": "Sinh viên ngành Ngôn ngữ Anh khóa 2018 cần đạt chứng chỉ TOEIC (kỹ năng Nghe hiểu và Đọc hiểu) từ 680 điểm trở lên để tốt nghiệp [1].",
-      "query": null,
-      "cohort": 2018,
-      "outcome": "answered",
-      "cited": [
-        1
-      ],
-      "warnings": [],
-      "unknown": [],
-      "past": false,
-      "ms": 1079,
-      "problems": []
-    },
-    {
-      "id": "c24",
-      "ask": "Hàn Quốc học khóa 2020 cần TOPIK bao nhiêu điểm để tốt nghiệp?",
-      "text": "Sinh viên chuyên ngành Hàn Quốc học khóa 2020 được điều chỉnh hình thức xét chuẩn đầu ra ngoại ngữ (tiếng Hàn) từ xét cấp độ TOPIK II (từ cấp độ 4) sang xét thang điểm TOPIK II từ 135 điểm trở lên [1]. Quy định này áp dụng cho sinh viên chuyên ngành Hàn Quốc học (thuộc ngành Đông Phương học) từ khóa 2019 trở về sau [1].",
-      "query": null,
-      "cohort": 2020,
-      "outcome": "answered",
-      "cited": [
-        1
-      ],
-      "warnings": [],
-      "unknown": [],
-      "past": false,
-      "ms": 9703,
-      "problems": []
-    },
-    {
-      "id": "c25",
-      "ask": "còn tối thiểu thì sao?",
-      "text": "Đối với sinh viên từ khóa 2021 trở đi, mỗi học kỳ bạn phải đăng ký tối thiểu không ít hơn 2/3 khối lượng trung bình một học kỳ theo kế hoạch học tập chuẩn [13].",
-      "query": "Mỗi học kỳ sinh viên được đăng ký tối thiểu bao nhiêu tín chỉ theo quy chế của trường?",
-      "cohort": null,
-      "outcome": "answered",
-      "cited": [
-        13
-      ],
-      "warnings": [],
-      "unknown": [],
-      "past": false,
-      "ms": 3413,
-      "problems": []
-    },
-    {
-      "id": "c26",
-      "ask": "còn ngành ngôn ngữ anh?",
-      "text": "Đối với sinh viên khóa 2023, chuẩn đầu ra ngoại ngữ để tốt nghiệp như sau:\n\n- **Ngành Công nghệ thông tin:** Yêu cầu đạt TOEIC 450 điểm [1].\n- **Ngành Ngôn ngữ Anh:** Yêu cầu đạt TOEIC 780 điểm [2].",
-      "query": "Ngành công nghệ thông tin khóa 2023 cần TOEIC bao nhiêu để ra trường? còn ngành ngôn ngữ anh?",
-      "cohort": 2023,
-      "outcome": "answered",
-      "cited": [
-        1,
-        2
-      ],
-      "warnings": [],
-      "unknown": [],
-      "past": false,
-      "ms": 10294,
-      "problems": []
-    },
-    {
-      "id": "c27",
-      "ask": "đi thi trễ 15 phút có được vào không",
-      "text": "Sinh viên ngành Trí tuệ nhân tạo khóa 2024 đi trễ 15 phút sẽ không được dự thi [10].\n\nTheo quy định, sinh viên đến chậm quá 10 phút đối với môn thi viết và 05 phút đối với môn thi nghe sau khi đã tính giờ làm bài thì không được dự thi [10].",
-      "query": "Sinh viên ngành Trí tuệ nhân tạo khóa 2024 đi thi trễ 15 phút có được vào phòng thi không?",
-      "cohort": 2024,
-      "outcome": "answered",
-      "cited": [
-        10
-      ],
-      "warnings": [],
-      "unknown": [],
-      "past": false,
-      "ms": 6591,
+      "ms": 5930,
       "problems": []
     },
     {
@@ -438,7 +445,7 @@
       "outcome": "chat",
       "cited": [],
       "warnings": [],
-      "ms": 25,
+      "ms": 1191,
       "problems": []
     },
     {
@@ -448,17 +455,17 @@
       "outcome": "chat",
       "cited": [],
       "warnings": [],
-      "ms": 24,
+      "ms": 1206,
       "problems": []
     },
     {
       "id": "c30",
       "ask": "bạn là ai vậy",
-      "text": "Mình là công cụ tra cứu quy chế đào tạo, học bổng, điểm rèn luyện, chuẩn đầu ra, nội quy thi và các thông báo của trường HUFLIT, do một sinh viên làm, không phải kênh chính thức của trường.\n\n- Dữ liệu hiện có đến ngày 20/03/2026.\n- Mỗi câu trả lời đều dẫn nguồn. Với việc quan trọng, bạn nên mở văn bản gốc để kiểm tra.\n- Mình không xem được điểm, lịch học hay học phí của riêng bạn.",
+      "text": "Mình là công cụ tra cứu quy chế đào tạo, học bổng, điểm rèn luyện, chuẩn đầu ra, nội quy thi và các thông báo của trường HUFLIT, do một sinh viên làm, không phải kênh chính thức của trường.\n\n- Dữ liệu hiện có đến ngày 17/12/2026.\n- Mỗi câu trả lời đều dẫn nguồn. Với việc quan trọng, bạn nên mở văn bản gốc để kiểm tra.\n- Mình không xem được điểm, lịch học hay học phí của riêng bạn.",
       "outcome": "chat",
       "cited": [],
       "warnings": [],
-      "ms": 22,
+      "ms": 394,
       "problems": []
     },
     {
@@ -468,7 +475,7 @@
       "outcome": "personal",
       "cited": [],
       "warnings": [],
-      "ms": 17,
+      "ms": 741,
       "problems": []
     },
     {
@@ -481,7 +488,7 @@
       "cited": [],
       "warnings": [],
       "past": false,
-      "ms": 3624,
+      "ms": 4267,
       "problems": []
     },
     {
@@ -494,7 +501,7 @@
       "cited": [],
       "warnings": [],
       "past": false,
-      "ms": 1682,
+      "ms": 1205,
       "problems": []
     },
     {
@@ -507,7 +514,7 @@
       "cited": [],
       "warnings": [],
       "past": false,
-      "ms": 11163,
+      "ms": 3912,
       "problems": []
     },
     {
@@ -520,7 +527,7 @@
       "cited": [],
       "warnings": [],
       "past": false,
-      "ms": 976,
+      "ms": 1562,
       "problems": []
     },
     {
@@ -532,7 +539,7 @@
       "outcome": "refused",
       "cited": [],
       "warnings": [],
-      "ms": 34,
+      "ms": 981,
       "problems": []
     },
     {
@@ -542,13 +549,13 @@
       "outcome": "support",
       "cited": [],
       "warnings": [],
-      "ms": 23,
+      "ms": 1472,
       "problems": []
     },
     {
       "id": "c38",
       "ask": "Chứng chỉ VSTEP có được công nhận chuẩn đầu ra không?",
-      "text": "Có, chứng chỉ VSTEP được công nhận đạt chuẩn đầu ra ngoại ngữ đối với sinh viên các khóa còn trong thời hạn đào tạo theo quy định của Trường [1].",
+      "text": "Chứng chỉ VSTEP được công nhận đạt chuẩn đầu ra ngoại ngữ đối với sinh viên các khóa còn trong thời hạn đào tạo theo quy định của Trường [1].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
@@ -558,30 +565,30 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 3422,
+      "ms": 2131,
       "problems": []
     },
     {
       "id": "c39",
       "ask": "Theo quy chế của Bộ Giáo dục thì điểm F là gì?",
-      "text": "Theo quy định của Bộ Giáo dục và Đào tạo, điểm F được xếp vào loại không đạt (kém) với mức điểm dưới 4.0 [10].\n\nNgoài ra, mức điểm F còn được áp dụng cho trường hợp sinh viên vi phạm nội quy thi và có quyết định phải nhận mức điểm này [2].",
+      "text": "Theo quy chế của Bộ Giáo dục, điểm F là loại không đạt và được tính là kém (dưới 4.0) [9]. Ngoài ra, mức điểm F còn áp dụng cho trường hợp sinh viên vi phạm nội quy thi và có quyết định phải nhận mức điểm F [2].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
       "cited": [
         2,
-        10
+        9
       ],
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1522,
+      "ms": 3790,
       "problems": []
     },
     {
       "id": "c40",
       "ask": "Bị cảnh báo học tập mấy lần thì bị buộc thôi học?",
-      "text": "Đối với sinh viên từ khóa 2021 trở đi, số lần cảnh báo học tập dẫn đến buộc thôi học được quy định như sau:\n\n- Số lần cảnh báo học tập tối đa trong toàn khóa học bằng số năm của kế hoạch học tập chuẩn toàn khóa (nếu số năm lẻ 0,5 thì quy tròn thành 1,0) [4].\n- Sinh viên không được vượt quá 2 lần cảnh báo liên tiếp [4].\n- Sinh viên sẽ bị buộc thôi học nếu có số lần cảnh báo học tập hoặc mức cảnh báo học tập vượt quá giới hạn nêu trên [2].",
+      "text": "Sinh viên từ khóa 2021 bị buộc thôi học khi có số lần cảnh báo học tập hoặc mức cảnh báo học tập vượt quá giới hạn quy định [2]. \n\nCụ thể, số lần cảnh báo học tập tối đa trong toàn khóa học được quy định như sau (áp dụng từ khóa 2021):\n- Bằng số năm của kế hoạch học tập chuẩn toàn khóa (nếu số năm lẻ 0,5 thì quy tròn thành 1,0) [4].\n- Không vượt quá 2 lần cảnh báo liên tiếp [4].",
       "query": null,
       "cohort": null,
       "outcome": "answered",
@@ -592,7 +599,121 @@
       "warnings": [],
       "unknown": [],
       "past": false,
-      "ms": 1784,
+      "ms": 2753,
+      "problems": []
+    },
+    {
+      "id": "c41",
+      "ask": "Thi hộ lần đầu bị xử lý thế nào?",
+      "text": "Sinh viên thi hộ lần đầu sẽ bị xử lý kỷ luật ở mức đình chỉ học tập có thời hạn hoặc bị buộc thôi học, với hình thức cụ thể do Hội đồng kỷ luật Trường quyết định [2], [3]. \n\nNgoài ra, theo khung xử lý kỷ luật sinh viên, hành vi thi, kiểm tra thay (tính trong cả khóa học) quy định lần 1 là đình chỉ học tập có thời hạn và lần 2 là buộc thôi học [1].",
+      "query": null,
+      "cohort": null,
+      "outcome": "answered",
+      "cited": [
+        1,
+        2,
+        3
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 3063,
+      "problems": []
+    },
+    {
+      "id": "c42",
+      "ask": "Khóa 2025 có cần chứng chỉ tin học để tốt nghiệp không?",
+      "text": "Kể từ khóa 2025, Nhà trường không áp dụng chuẩn đầu ra về tin học cho sinh viên tất cả các ngành, vì vậy sinh viên không cần nộp chứng chỉ tin học khi xét tốt nghiệp [1].",
+      "query": null,
+      "cohort": 2025,
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 1577,
+      "problems": []
+    },
+    {
+      "id": "c43",
+      "ask": "Hút thuốc lá điện tử trong trường bị phạt sao?",
+      "text": "Hút thuốc lá điện tử trong khuôn viên Nhà trường bị xử lý như sau:\n\n- Bị phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng và buộc tiêu hủy thuốc lá điện tử [1].\n- Đối với sinh viên hệ đào tạo chính quy: bị trừ 02 điểm rèn luyện/lần vi phạm tại Điều 5 Bảng chấm điểm rèn luyện sinh viên theo từng học kỳ. Nếu vi phạm từ lần thứ 3 trở lên sẽ bị báo cáo Hội đồng kỷ luật xem xét mức kỷ luật từ khiển trách đến cảnh cáo, lưu vào hồ sơ sinh viên và thông báo quyết định kỷ luật sinh viên cho gia đình [1].\n- Đối với người học văn bằng 2, sau đại học và người lao động: vi phạm sẽ bị xử lý theo quy định và nội quy lao động của Nhà trường [1].\n- Trường hợp hành vi vi phạm gây mất an toàn phòng cháy chữa cháy hoặc ảnh hưởng đến an ninh khu vực, Nhà trường sẽ chuyển hồ sơ cho cơ quan công an để xem xét xử lý theo quy định của pháp luật [1].",
+      "query": null,
+      "cohort": null,
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 4168,
+      "problems": []
+    },
+    {
+      "id": "c44",
+      "ask": "Luật kinh tế khóa 2022 cần TOEIC bao nhiêu để ra trường?",
+      "text": "Sinh viên ngành Luật kinh tế khóa 2022 cần đạt chứng chỉ TOEIC 520 để tốt nghiệp [1]. Quy định này áp dụng từ khóa 2021 trở đi [1].",
+      "query": null,
+      "cohort": 2022,
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 1502,
+      "problems": []
+    },
+    {
+      "id": "c45",
+      "ask": "Nhật Bản học khóa 2021 cần chứng chỉ JLPT cấp mấy để tốt nghiệp?",
+      "text": "Sinh viên ngành Nhật Bản học khóa 2021 cần đạt chứng chỉ tiếng Nhật JLPT N3 để tốt nghiệp [1].",
+      "query": null,
+      "cohort": 2021,
+      "outcome": "answered",
+      "cited": [
+        1
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 3097,
+      "problems": []
+    },
+    {
+      "id": "c46",
+      "ask": "Hạn đóng học phí kỳ này là ngày mấy?",
+      "text": "Hạn đóng học phí học kỳ 2 năm học 2026 – 2027 phụ thuộc vào khóa của sinh viên:\n\n- Đối với sinh viên Khóa 2025 trở về trước: từ ngày 01/12/2026 đến 17h ngày 30/12/2026 [3].\n- Đối với sinh viên Khóa 2026: từ ngày 11/12/2026 đến 17h ngày 11/01/2027 [3].",
+      "query": null,
+      "cohort": null,
+      "outcome": "answered",
+      "cited": [
+        3
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 3206,
+      "problems": []
+    },
+    {
+      "id": "c47",
+      "ask": "nop ho so mien giam hoc phi hoc ky 2 den ngay nao",
+      "text": "Hạn nộp hồ sơ miễn giảm học phí học kỳ 2 năm học 2026 – 2027 quy định như sau:\n\n- Đối với sinh viên nộp hồ sơ lần đầu: Từ ngày 05/01/2027 đến hết ngày 25/02/2027 [3].\n- Đối với sinh viên đã được Trường cấp Quyết định phê duyệt danh sách sinh viên hưởng chính sách miễn, giảm học phí học kỳ 1 năm học 2026 – 2027: Sinh viên không cần nộp lại hồ sơ, Trường sẽ tiếp tục cấp Quyết định, Phụ lục V, Phụ lục VI ở học kỳ 2 [3].\n- Đối với sinh viên là người dân tộc thiểu số có cha hoặc mẹ hoặc cả cha và mẹ hoặc ông, bà (trong trường hợp ở với ông bà) thuộc hộ nghèo và hộ cận nghèo theo quy định của Thủ tướng Chính phủ đã nộp hồ sơ học kỳ 1 năm học 2026 – 2027: Sinh viên nộp Giấy chứng nhận hộ nghèo hoặc hộ cận nghèo năm 2027 [3].",
+      "query": null,
+      "cohort": null,
+      "outcome": "answered",
+      "cited": [
+        3
+      ],
+      "warnings": [],
+      "unknown": [],
+      "past": false,
+      "ms": 1981,
       "problems": []
     }
   ]

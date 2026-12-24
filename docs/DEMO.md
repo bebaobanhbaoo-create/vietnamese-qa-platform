@@ -42,21 +42,14 @@ For Workers Builds use `npm ci && npm run build` and `npx wrangler deploy`. `GEM
 
 ## Search quality
 
-50 labelled queries, whole corpus, no intake-year filter:
-
-| | Hit@5 | Hit@12 | Hit@12 typed without tone marks |
-|---|---|---|---|
-| Previous page (BM25 only: Hugging Face blocked the embedding model on `workers.dev`) | 0.66 | 0.80 | 0.22 |
-| This Worker | 0.68 | 0.82 | 0.82 |
-
-The Worker does not use embeddings. The hybrid scores in the README belong to the Python package.
+nDCG@10 0.647, Hit@5 0.859 and Hit@10 0.923 on the 78 answerable test queries, the same with and without tone marks ([method](../eval/EXPERIMENTS_4.md)). The Worker does not use embeddings; the hybrid scores in the README belong to the Python package.
 
 ## Answer check
 
-[`eval/chat_cases.jsonl`](../eval/chat_cases.jsonl) holds 40 messages with expected outcomes: rules per intake year, unaccented typing, follow-ups, expired deadlines, missing documents, off-topic and prompt-injection attempts. They were written alongside the bot, so they are a regression check, not a benchmark.
+[`eval/chat_cases.jsonl`](../eval/chat_cases.jsonl) holds 47 messages with expected outcomes: rules per intake year, unaccented typing, follow-ups, expired deadlines, missing documents, off-topic and prompt-injection attempts. They were written alongside the bot, so they are a regression check, not a benchmark.
 
 ```sh
 node scripts/run_chat_eval.mjs --out eval/results/chat_cases.json   # about 4 minutes, calls Gemini
 ```
 
-Last run, 24/12/2026, `gemini-3.1-flash-lite`: 40 of 40 as expected; median time to a full answer about 1.5 s ([replies](../eval/results/chat_cases.json)).
+Last run, 25/12/2026, on the public site: 47 of 47 as expected; median 3.0 s to a full answer, 5.9 s at most ([replies](../eval/results/chat_cases.json)). Earlier runs that day failed on follow-ups, a missed deadline and lateness wording, and those cases were fixed rather than removed.

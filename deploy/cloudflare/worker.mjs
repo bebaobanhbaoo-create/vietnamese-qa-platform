@@ -8,7 +8,9 @@ import { chatPayload, GeminiError, rewrite, stream } from "./gemini.mjs";
 import { applies, asksMinistry, cohortIn, createRetriever, excerpt, spellCohort } from "./retrieval.mjs";
 import { asksExitRequirement, cannedReply, missingExitDocument, officeFor } from "./router.mjs";
 
-const MAX_BYTES = 16384, MAX_SOURCES = 12, MAX_WORDS = 4000, MAX_WORDS_EACH = 400;
+export { GeminiRelay } from "./gemini.mjs";
+
+const MAX_BYTES = 16384, MAX_SOURCES = 12, MAX_WORDS = 6000, MAX_WORDS_EACH = 400, MAX_WORDS_TOP = 900, TOP = 4;
 const { search } = createRetriever(chunks, index);
 const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -50,7 +52,7 @@ export function selectSources(query, cohort, today) {
   const picked = [];
   for (const chunk of search(query, { filter: (c) => applies(c, { cohort, ministry }), limit: MAX_SOURCES })) {
     if (left < 40) break;
-    const text = excerpt(chunk.text, query, Math.min(MAX_WORDS_EACH, left));
+    const text = excerpt(chunk.text, query, Math.min(picked.length < TOP ? MAX_WORDS_TOP : MAX_WORDS_EACH, left));
     left -= text.split(/\s+/).length;
     picked.push({ ...chunk, excerpt: text, past: chunk.type === "thong_bao" && datesPassed(chunk.text, today) });
   }
@@ -75,8 +77,9 @@ async function answer({ message, raw, cohort: saved, history, session }, { env, 
   if (!(await allowed(env, ip, session))) return send("error", { code: "rate" });
 
   const query = history.length && env.GEMINI_API_KEY ? await rewrite(env, message, history, signal) : message;
-  // What the student just typed wins over the rewritten question, which wins over the saved choice.
-  const cohort = cohortIn(raw) || cohortIn(query) || saved;
+  // The most recent mention of an intake year wins; the choice saved on the page comes last.
+  const mentioned = history.filter((h) => h.role === "user").map((h) => cohortIn(h.text)).filter(Boolean).at(-1);
+  const cohort = cohortIn(raw) || cohortIn(query) || mentioned || saved;
   send("meta", { query: query === message ? null : query, cohort });
 
   if (asksExitRequirement(query)) {

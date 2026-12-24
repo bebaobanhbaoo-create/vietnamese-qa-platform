@@ -9,14 +9,15 @@
 | `id` | `q001`, `q002`, … (never reused) |
 | `query` | Question in Vietnamese, as a student would type it |
 | `relevant_chunk_ids` | Chunks that answer the question (from `data/processed/chunks.json`) |
-| `labelled` | `true` once a human has judged the pooled candidates |
+| `labelled` | `true` once the pooled candidates are judged |
+| `judge` | Who judged: `llm` for all current labels ([how, and how reliable](../eval/EXPERIMENTS_4.md#labels)) |
 | `split` | `dev` (tuning) or `test` (reporting only), from a hash of the id |
 | `style` | `keyword` (search-box style) or `question` (natural question) |
 | `source` | `v1` (original 50 queries) or `draft-v2` (drafted for this round) |
 
 Queries labelled with no relevant chunk have no answer in the corpus. Retrieval metrics skip them; they are kept to test answer refusal later. Unlabelled queries are skipped too.
 
-**Splits.** About 40% of ids hash to `dev`, the rest to `test`. Adding queries never moves existing ones. Tune parameters (fusion weights, chunk size, model choice) on `dev`; report `test`. While only the 50 v1 queries are labelled, reports use all of them.
+**Splits.** About 40% of ids hash to `dev`, the rest to `test`. Adding queries never moves existing ones. Tune parameters (fusion weights, chunk size, model choice) on `dev`; report `test`.
 
 ## Labelling
 
@@ -48,7 +49,7 @@ Labels point at **label units**: the chunks of the original (v1) chunking, froze
 
 ## Significance
 
-The dev split has 30 queries, so differences of a few points can be noise. `scripts/run_experiments.py` reports each configuration's Hybrid nDCG@10 gain over the baseline with a 95% **paired bootstrap** confidence interval (10,000 resamples over queries). A gain whose interval includes 0 is not treated as established.
+The dev split has 68 answerable queries, so differences of a few points can be noise. `scripts/run_experiments.py` reports each configuration's Hybrid nDCG@10 gain over the baseline with a 95% **paired bootstrap** confidence interval (10,000 resamples over queries). A gain whose interval includes 0 is not treated as established.
 
 ## Metrics
 
@@ -81,8 +82,8 @@ huflit-qa eval --split test --output eval/results/<date>_<change>.json
 | citation precision | Share of cited sources that are relevant |
 | false / correct refusal | Refusal rate on answerable queries / on queries labelled as having no answer |
 
-These metrics do not check that each sentence is faithful to its source. The answers are saved next to the report (`*.answers.jsonl`); 20 of them are reviewed by hand for faithfulness, and the agreement is reported with the results.
+These metrics do not check that each sentence is faithful to its source. The answers are saved next to the report (`*.answers.jsonl`); 20 of them were checked for faithfulness against the cited text ([result](../eval/EXPERIMENTS_4.md#faithfulness-of-the-qwen-answers)).
 
 ## Current results
 
-See [eval/BASELINE.md](../eval/BASELINE.md).
+See [eval/EXPERIMENTS_4.md](../eval/EXPERIMENTS_4.md).

@@ -1,0 +1,56 @@
+# Weekly crawl of the portal. Opens a pull request; nothing reaches students without a merge and a deploy.
+name: Refresh data
+on:
+  schedule:
+    - cron: "0 19 * * 0"   # Monday 02:00 in Viet Nam
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: refresh-data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RUN: weekly-${{ github.run_id }}
+      BRANCH: chore/refresh-data
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-minilm-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e .
+      - name: Crawl, check and rebuild the index
+        run: |
+          for step in snapshot scrape download extract_pdf process quality_gate build_index eval_regression report; do
+            echo "::group::$step"; huflit-qa run-step "$step" --run-id "$RUN"; echo "::endgroup::"
+          done
+      - name: Open or update the pull request
+        run: |
+          if git diff --quiet -- data/index/chunks.json; then echo "Nothing new on the portal."; exit 0; fi
+          worker=$(node scripts/build_worker_data.mjs 2>&1 | grep -E "passages|Error:" | tail -1)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add data
+          git commit -m "chore(data): cập nhật dữ liệu portal hằng tuần"
+          git push --force origin "$BRANCH"
+          body=$(printf '%s\n' "Dữ liệu mới từ portal." "" "- Kiểm tra bản chat: \`$worker\`" \
+            "- Nếu báo thiếu mục trong \`data/doc_status.json\`: thêm phạm vi khóa của quy chế mới rồi mới merge." \
+            "- Merge xong cần chạy \`npm run deploy\`.")
+          gh pr create --base main --head "$BRANCH" --title "chore(data): cập nhật dữ liệu portal hằng tuần" --body "$body" ||
+            gh pr edit "$BRANCH" --body "$body"

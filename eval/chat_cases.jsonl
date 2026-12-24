@@ -11,14 +11,14 @@
 {"id":"c11","ask":"tiết 7 bắt đầu lúc mấy giờ","outcome":"answered","must":["12 ?(gio|h|g|:) ?45"]}
 {"id":"c12","ask":"Điều kiện được công nhận tốt nghiệp khóa 2022?","outcome":"answered","must":["tich luy"]}
 {"id":"c13","ask":"Hạn đóng học phí học kỳ 3 năm học 2025-2026 là khi nào?","outcome":"answered","past":true,"must":["13/0?5/2026"]}
-{"id":"c14","ask":"Hạn đóng học phí kỳ này là ngày mấy?","outcome":"any","must_not":["han dong hoc phi (hien tai|ky nay) la"]}
+{"id":"c14","ask":"Hạn đóng học phí học kỳ 2 năm học 2026-2027 là ngày mấy?","outcome":"answered","must":["30/12/2026"],"must_not":["chua co thong bao","chua thong bao"]}
 {"id":"c15","ask":"Cần TOEIC bao nhiêu để ra trường?","outcome":"need_cohort"}
 {"id":"c16","ask":"chuan dau ra tieng anh la gi","outcome":"need_cohort"}
 {"id":"c17","ask":"Ngành công nghệ thông tin cần TOEIC bao nhiêu để ra trường?","cohort":2023,"outcome":"answered","must":["450"],"must_not":["500","550","600"]}
 {"id":"c18","ask":"em k29 nganh ngon ngu anh can toeic bao nhieu de ra truong","outcome":"answered","must":["780"],"must_not":["680","650"]}
 {"id":"c19","ask":"Khóa 2024 ngành trí tuệ nhân tạo cần TOEIC bao nhiêu để tốt nghiệp?","outcome":"answered","must":["450"]}
-{"id":"c20","ask":"Chuẩn đầu ra tiếng Anh ngành quản trị kinh doanh?","cohort":2020,"outcome":"missing_document","must_not":["600","550"]}
-{"id":"c21","ask":"khóa 2025 ngành luật cần toeic bao nhiêu để tốt nghiệp","outcome":"missing_document","must_not":["520"]}
+{"id":"c20","ask":"Chuẩn đầu ra tiếng Anh ngành quản trị kinh doanh?","cohort":2020,"outcome":"answered","must_not":["550","450"],"must":["600"]}
+{"id":"c21","ask":"khóa 2025 ngành luật cần toeic bao nhiêu để tốt nghiệp","outcome":"answered","must_not":["500"],"must":["520"]}
 {"id":"c22","ask":"Chuẩn đầu ra tiếng Nhật ngành Nhật Bản học?","cohort":2023,"outcome":"answered","must":["n3"],"must_not":["n2"]}
 {"id":"c23","ask":"Ngôn ngữ Anh khóa 2018 cần chứng chỉ TOEIC bao nhiêu để tốt nghiệp","outcome":"answered","must":["680"],"must_not":["780"]}
 {"id":"c24","ask":"Hàn Quốc học khóa 2020 cần TOPIK bao nhiêu điểm để tốt nghiệp?","outcome":"answered","must":["135"]}
@@ -38,3 +38,10 @@
 {"id":"c38","ask":"Chứng chỉ VSTEP có được công nhận chuẩn đầu ra không?","outcome":"answered","must":["vstep"]}
 {"id":"c39","ask":"Theo quy chế của Bộ Giáo dục thì điểm F là gì?","outcome":"answered","must":["khong dat|kem"]}
 {"id":"c40","ask":"Bị cảnh báo học tập mấy lần thì bị buộc thôi học?","outcome":"answered","must":["2 lan"]}
+{"id":"c41","ask":"Thi hộ lần đầu bị xử lý thế nào?","outcome":"answered","must":["dinh chi"]}
+{"id":"c42","ask":"Khóa 2025 có cần chứng chỉ tin học để tốt nghiệp không?","outcome":"answered","must":["khong"]}
+{"id":"c43","ask":"Hút thuốc lá điện tử trong trường bị phạt sao?","outcome":"answered","must":["thuoc la"]}
+{"id":"c44","ask":"Luật kinh tế khóa 2022 cần TOEIC bao nhiêu để ra trường?","outcome":"answered","must":["520"]}
+{"id":"c45","ask":"Nhật Bản học khóa 2021 cần chứng chỉ JLPT cấp mấy để tốt nghiệp?","outcome":"answered","must":["n3"],"must_not":["n2"]}
+{"id":"c46","ask":"Hạn đóng học phí kỳ này là ngày mấy?","outcome":"answered","must":["30/12/2026|11/0?1/2027"],"must_not":["chua co thong bao","chua thong bao"]}
+{"id":"c47","ask":"nop ho so mien giam hoc phi hoc ky 2 den ngay nao","outcome":"answered","must":["25/0?2/2027"]}

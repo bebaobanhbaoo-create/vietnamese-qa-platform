@@ -93,3 +93,24 @@ def test_context_does_not_depend_on_string_hashing():
         result = subprocess.run([sys.executable, "-c", code], capture_output=True, env=env, check=True)
         outputs.add(result.stdout.decode("utf-8").strip())
     assert outputs == {"Quy chế"}
+
+
+def test_merged_table_cells_are_repeated_on_every_row():
+    table = """<table><tr><th>Vi phạm</th><th>Lần 1</th><th>Lần 2</th></tr>
+      <tr><td rowspan="2">Thi hộ</td><td>Đình chỉ</td><td>Buộc thôi học</td></tr>
+      <tr><td colspan="2">Báo công an</td></tr></table>"""
+    page = f'<div class="divmain"><p>Khung kỷ luật</p>{table}<p>Hết</p></div>'
+    lines = parse_detail_page(page, META)["content"].splitlines()
+    assert "| Thi hộ | Đình chỉ | Buộc thôi học |" in lines
+    assert "| Thi hộ | Báo công an |  |" in lines
+    assert lines[0] == "Khung kỷ luật" and lines[-1] == "Hết"
+
+
+def test_layout_tables_stay_plain_text():
+    page = '<div class="divmain"><table><tr><td><p>Đoạn một</p><p>Đoạn hai</p></td></tr></table></div>'
+    assert parse_detail_page(page, META)["content"] == "Đoạn một\nĐoạn hai"
+
+
+def test_student_codes_are_masked():
+    page = '<div class="divmain"><p>Trao học bổng cho sinh viên (MSSV: 25DH123456)</p></div>'
+    assert "(MSSV: [đã ẩn])" in parse_detail_page(page, META)["content"]
