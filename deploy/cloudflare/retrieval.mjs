@@ -12,6 +12,8 @@ const SYNONYMS = [
   [/\bthi (ho|thay)\b/, "thi thay nhờ thi hộ"],
   [/\bra truong\b/, "tốt nghiệp chuẩn đầu ra"],
   [/\b(toeic|ielts|toefl|hsk|topik|jlpt)\b/, "chuẩn đầu ra ngoại ngữ"],
+  // "muon" alone is ambiguous: muộn (late) or muốn (want).
+  [/\b(tre|den muon|muon \d+ phut) .*\b(thi|phong thi)\b|\bthi .*\b(tre|muon \d+ phut)\b|\bphong thi muon$/, "đến chậm quá phút không được dự thi"],
   [/\bgpa\b/, "điểm trung bình"],
   [/\bduoi hoc\b/, "buộc thôi học"],
   [/\bdrl\b/, "điểm rèn luyện"],

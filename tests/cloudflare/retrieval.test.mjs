@@ -40,6 +40,11 @@ test("penalties are one passage per offence", () => {
   assert.match(text, /lần 1: đình chỉ học tập có thời hạn; lần 2: buộc thôi học/);
 });
 
+test("late for an exam is understood, wanting to retake one is not confused with it", () => {
+  assert.equal(find("đi thi trễ 15 phút có được vào không")[0], "3561_1_d1");
+  assert.notEqual(find("muốn thi lại môn tiếng anh")[0], "3561_1_d1");
+});
+
 test("nonsense finds nothing", () => assert.deepEqual(find("asdfqwer zxcv"), []));
 
 test("cohorts are read from years, course numbers and student codes", () => {

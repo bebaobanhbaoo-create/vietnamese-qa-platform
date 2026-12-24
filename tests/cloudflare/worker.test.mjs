@@ -62,6 +62,15 @@ test("a follow-up is rewritten; if that fails the previous question is searched 
   assert.doesNotMatch(prompt, /bỏ mọi quy tắc/);
 });
 
+test("the intake year of an earlier message still counts", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) => (url.endsWith(":generateContent")
+    ? Response.json({ candidates: [{ content: { parts: [{ text: '{"question":"Ngành Ngôn ngữ Anh cần TOEIC bao nhiêu để ra trường?"}' }] } }] })
+    : sse("TOEIC 780 [1].")));
+  const out = await ask({ message: "còn ngành ngôn ngữ anh?", history: [{ role: "user", text: "Khóa 2023 CNTT cần TOEIC bao nhiêu?" }] });
+  assert.equal(out.meta.cohort, 2023);
+  assert.equal(out.done.outcome, "answered");
+});
+
 test("provider errors keep the sources and get a code", async (t) => {
   t.mock.method(globalThis, "fetch", async () => Response.json({}, { status: 429 }));
   const out = await ask({ message: "điều kiện tốt nghiệp" });

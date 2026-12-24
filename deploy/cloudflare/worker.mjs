@@ -77,8 +77,9 @@ async function answer({ message, raw, cohort: saved, history, session }, { env, 
   if (!(await allowed(env, ip, session))) return send("error", { code: "rate" });
 
   const query = history.length && env.GEMINI_API_KEY ? await rewrite(env, message, history, signal) : message;
-  // What the student just typed wins over the rewritten question, which wins over the saved choice.
-  const cohort = cohortIn(raw) || cohortIn(query) || saved;
+  // The most recent mention of an intake year wins; the choice saved on the page comes last.
+  const mentioned = history.filter((h) => h.role === "user").map((h) => cohortIn(h.text)).filter(Boolean).at(-1);
+  const cohort = cohortIn(raw) || cohortIn(query) || mentioned || saved;
   send("meta", { query: query === message ? null : query, cohort });
 
   if (asksExitRequirement(query)) {
