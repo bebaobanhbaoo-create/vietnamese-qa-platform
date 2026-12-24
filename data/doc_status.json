@@ -1,0 +1,40 @@
+{
+  "_note": "Phạm vi áp dụng của từng văn bản quy chế, đọc từ chính văn bản. cohort_from/cohort_to là năm nhập học (kể cả hai đầu). Ghi 'needs_review' khi mốc khóa chưa được Phòng Đào tạo xác nhận.",
+  "documents": {
+    "3208_1": { "title": "Quy định đào tạo theo hệ thống tín chỉ", "status": "in_force", "cohort_from": 2010, "cohort_to": 2020, "note": "Áp dụng cho khóa trước 2021. Bản chép này đã rút gọn so với bản scan, nên xem lại văn bản gốc." },
+    "3208_2": { "title": "Quy chế đào tạo tín chỉ của Bộ GD&ĐT (2007)", "status": "national_reference", "note": "Văn bản của Bộ, không phải quy định riêng của trường." },
+    "3208_3": { "title": "Quy chế đào tạo trình độ đại học của Bộ GD&ĐT (Thông tư 08/2021)", "status": "national_reference", "note": "Văn bản của Bộ, không phải quy định riêng của trường." },
+    "3208_4": { "title": "Quy chế đào tạo trình độ đại học của HUFLIT (từ khóa 2021)", "status": "in_force", "cohort_from": 2021 },
+    "3209_1": { "title": "Chuẩn đầu ra ngoại ngữ, tin học (từ khóa 2013)", "status": "needs_review", "topic": "exit", "cohort_from": 2013, "cohort_to": 2018 },
+    "3209_2": { "title": "Điều chỉnh chuẩn đầu ra năm 2017 (từ khóa 2013)", "status": "needs_review", "topic": "exit", "cohort_from": 2013, "cohort_to": 2018 },
+    "3209_3": { "title": "Chuẩn đầu ra ngành Ngôn ngữ Anh khóa 2017 và 2018", "status": "in_force", "topic": "exit", "cohort_from": 2017, "cohort_to": 2018 },
+    "3209_4": { "title": "Mở rộng chuẩn đầu ra tin học (2021)", "status": "needs_review", "topic": "exit", "cohort_from": 2013, "cohort_to": 2022 },
+    "3209_6": { "title": "Chuẩn đầu ra ngoại ngữ, tin học (từ khóa 2023)", "status": "needs_review", "topic": "exit", "cohort_from": 2023, "cohort_to": 2024 },
+    "3209_7": { "title": "Chuẩn đầu ra ngành Trí tuệ nhân tạo, Ngôn ngữ Nhật (từ khóa 2024) và chuyên ngành Nhật Bản học", "status": "needs_review", "topic": "exit", "cohort_to": 2024 },
+    "3209_8": { "title": "Điều chỉnh cách xét chứng chỉ TOPIK (Hàn Quốc học từ khóa 2019, Ngôn ngữ Hàn Quốc từ khóa 2023)", "status": "in_force", "topic": "exit", "cohort_from": 2019 },
+    "3209_9": { "title": "Bổ sung chứng chỉ được công nhận đạt chuẩn đầu ra ngoại ngữ (2025)", "status": "in_force", "topic": "exit" },
+    "3273_1": { "title": "Quy chế Giảng viên cố vấn học tập", "status": "in_force" },
+    "3278": { "title": "Quy chế Công tác sinh viên hệ chính quy", "status": "in_force" },
+    "3344_1": { "title": "Quy định về khóa luận tốt nghiệp", "status": "in_force" },
+    "3476": { "title": "Quy định xét, cấp học bổng", "status": "in_force", "amended_by": "3780" },
+    "3561_1": { "title": "Nội quy phòng thi kết thúc học phần", "status": "in_force" },
+    "3562_1": { "title": "Nội quy phòng thi trắc nghiệm trên máy", "status": "in_force" },
+    "3612": { "title": "Quy định sử dụng Quỹ hỗ trợ sinh viên", "status": "in_force" },
+    "3678_1": { "title": "Quy định đánh giá kết quả rèn luyện", "status": "in_force" },
+    "3678_2": { "title": "Quy định đánh giá kết quả rèn luyện (phụ lục)", "status": "in_force" },
+    "3780": { "title": "Điều chỉnh việc xét, cấp học bổng từ năm học 2025-2026", "status": "in_force" }
+  },
+  "tables": {
+    "3209_6_d9": { "cohort_from": 2023, "cohort_to": 2024, "skip": { "18": "3209_7 đã điều chỉnh chuẩn tiếng Nhật của Nhật Bản học" } },
+    "3209_7_d9": { "cohort_from": 2024, "cohort_to": 2024 }
+  },
+  "extra_passages": [
+    { "id": "3567_1", "title": "Quy định về thời gian học tập và giảng dạy (giờ bắt đầu, kết thúc từng tiết học)", "posted": "2024-09-16",
+      "url": "https://portal.huflit.edu.vn/News/Detail/3567/Quy-dinh-ve-thoi-gian-hoc-tap-va-giang-day",
+      "file": "data/attachments/quy_ch/3567_Quy_định_về_thời_gian_học_tập_và_giảng_dạy/3567_1__quy_dinh_ve_thoi_gian_hoc_tap_va_giang_day.txt" }
+  ],
+  "missing_exit": [
+    { "cohort_from": 2019, "cohort_to": 2022, "title": "Quy định chuẩn đầu ra áp dụng từ khóa 2019" },
+    { "cohort_from": 2025, "title": "Quy định chuẩn đầu ra về ngoại ngữ áp dụng từ khóa 2025" }
+  ]
+}
