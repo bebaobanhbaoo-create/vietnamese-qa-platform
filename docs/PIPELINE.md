@@ -37,8 +37,12 @@ docker compose -f docker-compose.airflow.yml exec airflow airflow dags trigger h
 
 Without Airflow, the same steps run one by one: `huflit-qa run-step snapshot`, `huflit-qa run-step scrape`, …
 
+## Without a computer left on
+
+[`refresh-data.yml`](../.github/workflows/refresh-data.yml) runs the same steps on GitHub Actions every Monday and opens a pull request instead of publishing. A new regulation needs an entry in `data/doc_status.json` before the chat builds; scanned PDFs still have to be transcribed by hand.
+
 ## What the first live run caught
 
 The first run against the live portal (2026-11-11) listed 590 articles, 156 of them new since the March crawl. The quality gate then **stopped the run**: regulation records had dropped from 24 to 11. Five regulations, including the training regulation (3208) and the language/IT exit requirements (3209), were no longer listed on the portal and their pages returned HTTP 403; the old raw crawl had never stored them, so rebuilding from raw would have silently removed the most-asked documents from the index.
 
-The fix keeps documents that disappear from the portal (soft delete), flags them `on_portal: false`, backfills legacy articles that only existed in the processed files, and shows "đã gỡ khỏi portal" next to such sources in answers. The gate now reports them as a warning.
+(On 2026-12-24 the pages answered again, though still unlisted.) The fix keeps documents that disappear from the portal (soft delete), flags them `on_portal: false`, backfills legacy articles that only existed in the processed files, and shows "đã gỡ khỏi portal" next to such sources in answers. The gate now reports them as a warning.

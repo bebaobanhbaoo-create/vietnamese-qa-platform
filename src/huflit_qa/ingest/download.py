@@ -48,6 +48,12 @@ def folder_name(doc_id: int, title: str) -> str:
     return f"{doc_id}_{name}"[:150].rstrip("._")
 
 
+def article_folder(attachments_base: Path, doc_id: int, title: str) -> Path:
+    """The article's existing folder, even if the portal has renamed the article since."""
+    existing = sorted(attachments_base.glob(f"{doc_id}_*"))
+    return existing[0] if existing else attachments_base / folder_name(doc_id, title)
+
+
 def has_file(attachments_base: Path, doc_id: int, index: int) -> bool:
     return any(attachments_base.glob(f"{doc_id}_*/{doc_id}_{index}__*"))
 
@@ -80,7 +86,7 @@ def download_attachments(
                 stats.unsupported += 1
                 continue
             name = f"{doc['id']}_{index}__{slugify(att.get('text') or 'tai_lieu')[:60]}"
-            target_dir = attachments_base / folder_name(doc["id"], doc["title"])
+            target_dir = article_folder(attachments_base, doc["id"], doc["title"])
             try:
                 resp = session.get(url, timeout=REQUEST_TIMEOUT, allow_redirects=True)
                 resp.raise_for_status()

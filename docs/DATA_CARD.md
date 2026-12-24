@@ -19,18 +19,18 @@ Regulations (quy chế, quy định) and student announcements (thông báo) pub
 
 | Folder | What | Produced by |
 |---|---|---|
-| `raw/` | Article metadata and page text from the portal (434 articles) | `huflit-qa scrape` |
+| `raw/` | Article metadata and page text from the portal (619 articles) | `huflit-qa scrape` |
 | `attachments/` | Regulation attachments: PDF/JPG plus extracted `.txt` (some corrected by hand) | download + `huflit-qa extract-pdf` |
-| `processed/` | Records split by type; `*_flat.json` = one record per page or attachment (516) | `huflit-qa process` |
-| `index/` | Shipped index: 1,209 chunks, BM25, embedded Qdrant (`qdrant/`), `manifest.json` | `huflit-qa index` |
+| `processed/` | Records split by type; `*_flat.json` = one record per page or attachment (632) | `huflit-qa process` |
+| `index/` | Shipped index: 1,342 chunks, BM25, embedded Qdrant (`qdrant/`), `manifest.json` | `huflit-qa index` |
 
 ## Statistics
 
 | | |
 |---|---|
-| Documents (pages + attachments) | 516 |
-| Chunks (v1 chunker) | 1,209: 715 regulation, 494 announcement |
-| Posting dates | 07/2020 – 03/2026 |
+| Documents (pages + attachments) | 632 |
+| Chunks (v1 chunker) | 1,342: 729 regulation, 613 announcement |
+| Posting dates | 07/2020 – 12/2026 |
 | Issuing units | Chung, Phòng Đào tạo, Phòng CTSV, Phòng Tài chính, Phòng Khảo thí, Bộ phận Y tế |
 | Regulation groups with several versions | e.g. language/IT exit requirements: 2017, 2020, 2024, 2025 |
 
@@ -39,7 +39,7 @@ Regulations (quy chế, quy định) and student announcements (thông báo) pub
 - Announcements are time-bound; many describe deadlines that have passed.
 - Some regulation groups hold successive versions and cohort-specific rules side by side; `issued_date` and `newest_in_group` on chunks help but do not decide which rule applies to a student.
 - Scanned attachments (images) have no text.
-- The newest page in the crawl was posted on 2026-03-20; the portal changes over time.
+- The newest page in the crawl was posted on 2026-12-17; the portal changes over time.
 
 ## Usage
 

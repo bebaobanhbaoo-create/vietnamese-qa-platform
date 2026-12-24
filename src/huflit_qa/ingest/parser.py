@@ -10,6 +10,8 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 from huflit_qa.ingest.sources import ATTACHMENT_DOMAINS, BASE_URL, EXCLUDED_DOMAINS, FILE_EXTENSIONS
 
 DATE_PATTERN = re.compile(r"(\d{2}/\d{2}/\d{4})")
+# Scholarship decisions name students; their codes are not needed to answer questions about rules.
+STUDENT_CODE = re.compile(r"(MSSV\s*:?\s*)\d{2}[A-Z]{2}\d{4,}", re.IGNORECASE)
 ARTICLE_ID_PATTERN = re.compile(r"/News/Detail/(\d+)/", re.IGNORECASE)
 
 BLOCK_TAGS = {
@@ -146,6 +148,35 @@ def get_total_pages(html: str) -> int:
     return max_page
 
 
+def _span(cell: Tag, name: str) -> int:
+    value = str(cell.get(name, "1")).strip()
+    return min(int(value), 100) if value.isdigit() and int(value) > 0 else 1
+
+
+def _table_rows(table: Tag) -> list[str] | None:
+    """A data table as "| a | b |" lines, repeating merged cells so that every row reads on its own.
+    None for layout tables (nested tables, or fewer than two rows or columns)."""
+    if table.find("table"):
+        return None
+    grid: dict[tuple[int, int], str] = {}
+    rows = table.find_all("tr")
+    for r, row in enumerate(rows):
+        c = 0
+        for cell in row.find_all(["td", "th"]):
+            while (r, c) in grid:
+                c += 1
+            text = re.sub(r"\s+", " ", cell.get_text(separator=" ", strip=True)).replace("|", "/")
+            height, width = _span(cell, "rowspan"), _span(cell, "colspan")
+            for dr in range(min(height, len(rows) - r)):
+                for dc in range(width):
+                    grid[r + dr, c + dc] = text if dc == 0 else ""
+            c += width
+    columns = 1 + max((c for _, c in grid), default=-1)
+    lines = ["| " + " | ".join(grid.get((r, c), "") for c in range(columns)) + " |" for r in range(len(rows))]
+    lines = [line for line in lines if line.strip("| ")]
+    return lines if columns >= 2 and len(lines) >= 2 else None
+
+
 def _extract_content_text(element) -> str:
     parts = []
 
@@ -159,6 +190,9 @@ def _extract_content_text(element) -> str:
         elif isinstance(node, Tag):
             name = node.name.lower() if node.name else ""
             if name in ("script", "style"):
+                return
+            if name == "table" and (rows := _table_rows(node)):
+                parts.extend(["\n", "\n".join(rows), "\n"])
                 return
             is_block = name in BLOCK_TAGS
             if is_block and parts and parts[-1] not in ("\n", "\n\n") and parts[-1].rstrip():
@@ -199,7 +233,7 @@ def parse_detail_page(html: str, article_meta: dict) -> dict:
             title_div.parent.decompose()
         for unwanted in divmain.find_all(["script", "style"]):
             unwanted.decompose()
-        content_text = _extract_content_text(divmain)
+        content_text = STUDENT_CODE.sub(r"\1[đã ẩn]", _extract_content_text(divmain))
 
     date_posted = article_meta.get("date_posted")
     date_updated = article_meta.get("date_updated")

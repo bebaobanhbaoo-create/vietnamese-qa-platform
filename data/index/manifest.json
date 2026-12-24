@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-10-19T13:35:24+00:00",
+  "created_at": "2026-12-24T18:21:39+00:00",
   "package_version": "0.2.0",
-  "source_digest": "b0f34585676c6a01",
-  "num_chunks": 1209,
+  "source_digest": "06273ef94e765988",
+  "num_chunks": 1342,
   "chunking": {
     "strategy": "v1",
     "size": 400,
