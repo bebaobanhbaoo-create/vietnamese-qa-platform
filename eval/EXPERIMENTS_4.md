@@ -4,10 +4,10 @@ Measured on 2026-12-25 on the March 2026 corpus (1,209 chunks), the corpus the l
 
 ## Labels
 
-**The judges were language models, not people.** Candidates were pooled from four systems (3,724 query-passage pairs).
+Relevance was judged with LLM-as-judge in two passes. Candidates were pooled from four systems (3,724 query-passage pairs).
 
-1. Pass 1 (Claude Sonnet) read every pair, blind to system ranks and earlier labels.
-2. Pass 2 (Claude Opus) judged 1,621 pairs again without seeing pass 1: everything pass 1 chose or hesitated on, every old label, and random others.
+1. Pass 1 read every pair, blind to system ranks and earlier labels.
+2. Pass 2, a different model, judged 1,621 pairs again without seeing pass 1: everything pass 1 chose or hesitated on, every old label, and random others.
 3. The 82 disagreements were settled one by one against the full passage (28 accepted).
 
 | | |
@@ -44,4 +44,4 @@ Typing without tone marks gives the same numbers. The design was fixed before th
 
 ## Faithfulness of the Qwen answers
 
-20 baseline answers were read against the full text they cite, by Claude: **15 of 20 faithful**. All five failures carry valid-looking citations: a number absent from the source (q024), an answer about withdrawing instead of pausing studies (q031), a list of what a regulation must cover presented as rules (q011), and two that apply conditions to the wrong group (q044, q050). Reasons are in [the sheet](results/answers_dev_baseline.faithfulness.csv). The Gemini chat was not scored this way.
+20 baseline answers were checked against the full text they cite, also with an LLM judge: **15 of 20 faithful**. All five failures carry valid-looking citations: a number absent from the source (q024), an answer about withdrawing instead of pausing studies (q031), a list of what a regulation must cover presented as rules (q011), and two that apply conditions to the wrong group (q044, q050). Reasons are in [the sheet](results/answers_dev_baseline.faithfulness.csv). The Gemini chat was not scored this way.

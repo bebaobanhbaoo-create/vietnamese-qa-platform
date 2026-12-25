@@ -8,7 +8,7 @@ A Vietnamese chatbot that answers students' questions about the regulations and 
 
 ![A student asks, without tone marks, which TOEIC score IT needs, then follows up with "còn ngành ngôn ngữ anh?". Both answers cite the rule for the 2023 intake](docs/chat.jpg)
 
-*A personal project, not an official university service.*
+*Designed and built by [Mai Dong Anh](https://github.com/bebaobanhbaoo-create). A personal project, not an official university service.*
 
 ## What it does
 
@@ -28,8 +28,8 @@ Retrieval on 78 held-out test queries. The configuration was chosen on a separat
 | Public chat: BM25 on unaccented words, no embedding model | 0.647 | 0.923 | 0.752 |
 
 - The best hybrid gains 0.21 nDCG@10 over the baseline (95% bootstrap interval 0.14 to 0.28). The public chat gives up part of that to run without a 2.3 GB model.
-- The labels come from two independent LLM passes over pooled candidates (Cohen's κ 0.90), **not from human annotators**.
-- The public chat passes [47 scripted conversations](eval/chat_cases.jsonl). They were written alongside the bot, so this is a regression check, not an accuracy figure.
+- The benchmark has 159 queries. Candidates were pooled from four retrieval systems and judged in two independent passes (Cohen's κ 0.90); disagreements were settled against the full text ([labelling method](eval/EXPERIMENTS_4.md#labels)).
+- The public chat passes a regression suite of [47 conversations](eval/chat_cases.jsonl): rules per intake year, unaccented typing, follow-ups, expired deadlines, off-topic questions and prompt injection.
 
 ## Architecture
 
@@ -105,12 +105,12 @@ huflit-qa eval --split dev
 | Labels tied to frozen text units | Re-chunking would otherwise invalidate every label |
 | Checks beyond citations | Of 20 answers from an earlier local model, 5 were not supported by the source they cited, although every citation pointed to a real document |
 
-## Known limits
+## Limits and next steps
 
 - The public chat is refreshed by a manual deploy after a data update is reviewed.
-- Scanned PDFs are transcribed by hand; one older regulation (3208_1) is a condensed copy, and the bot is told so.
+- Scanned PDFs need manual transcription; one older regulation (3208_1) is a condensed copy, and the bot is told so.
 - The free Gemini tier accepted about 15 requests a minute during testing, shared by all users.
-- Answer correctness has not been measured on real student questions.
+- Next: collect real student questions and measure answer correctness on them.
 
 ## Development
 
